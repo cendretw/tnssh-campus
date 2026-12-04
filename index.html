@@ -1,4 +1,9 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>南二中校園漫遊</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -51,6 +56,28 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 #list .search{margin:0 14px 8px}
 #list .search input{width:100%;box-sizing:border-box;border:1.5px solid var(--ink);background:#fffaf1;padding:6px 8px;font:14px var(--body);color:var(--ink)}
 #list li.none{padding:8px 14px;color:var(--ink-soft);font-size:13px}
+#list.wide{width:320px}
+#list .chips{display:flex;flex-wrap:wrap;gap:5px;margin:0 14px 10px}
+#list .chips button{display:inline-flex;align-items:center;gap:5px;border:1.5px solid var(--ink);background:var(--paper);padding:3px 8px;font-size:12px;color:var(--ink);cursor:pointer}
+#list .chips button i{width:9px;height:9px;display:inline-block}
+#list .chips button b{font-weight:500;color:var(--ink-soft);font-variant-numeric:tabular-nums}
+#list .chips button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+#list .chips button[aria-pressed="true"] b{color:var(--paper)}
+#list li.pc{margin:0 12px 8px;padding:9px 11px;border:1.5px solid var(--ink);background:#fffaf1}
+#list li.pc.done{background:#f3ead8}
+#list .pch{display:flex;align-items:center;gap:7px}
+#list .pch i{width:10px;height:10px;flex:none}
+#list .pch b{font-family:var(--display);font-size:16px;font-weight:900;flex:1;line-height:1.2}
+#list .pch .tag{font-size:11px;border:1px solid var(--brick);color:var(--brick);padding:1px 6px;white-space:nowrap}
+#list .pce{font-family:Georgia,serif;font-size:12px;color:var(--ink-soft);margin:1px 0 0 17px}
+#list li.pc p{margin:6px 0 6px;font-size:13px;line-height:1.5;color:var(--ink)}
+#list .pcf{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--ink-soft);font-variant-numeric:tabular-nums}
+#list .pcf .go{all:unset;cursor:pointer;color:var(--brick);font-weight:700;font-size:13px;padding:4px 0 4px 10px}
+#list .pcf .go:hover,#list .pcf .go:focus-visible{text-decoration:underline}
+body.mapmode #card,body.mapmode #floorBox,body.mapmode #joy{display:none!important}
+#mapHint{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);padding:8px 14px;font-size:13px;display:none;white-space:nowrap}
+body.mapmode #mapHint{display:block}
+@media (max-width:640px){ #list.wide{width:calc(100vw - 32px)} #mapHint{white-space:normal;width:calc(100vw - 32px);text-align:center} }
 #list .tabs button{padding:4px 4px}
 #floorBox{box-sizing:border-box;position:fixed;left:16px;top:calc(112px + env(safe-area-inset-top,0px));width:420px;max-height:calc(100% - 140px);overflow:auto;padding:12px 14px}
 #card .fpBtn{display:block;width:100%;margin-top:10px;border:1.5px solid var(--ink);background:var(--brick);color:var(--paper);font-weight:700;padding:8px;font-size:14px}
@@ -144,6 +171,9 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 }
 @media (prefers-reduced-motion:reduce){#card{transition:none}}
 </style>
+</head>
+<body>
+
 
 <div id="scene"></div>
 <div id="warm"></div>
@@ -158,19 +188,23 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 <div id="side">
   <div id="mini" class="panel" aria-label="校園小地圖"><canvas id="miniC" width="380" height="316"></canvas></div>
   <div class="tools">
+    <button id="btnMap" aria-pressed="false">俯瞰地圖</button>
     <button id="btnList" aria-pressed="false">地點清單</button>
     <button id="btnLabel" aria-pressed="true">名牌</button>
     <button id="btnTime">時間：現在</button>
     <button id="btnSound" aria-pressed="false">聲音</button>
+    <button id="btnMini" aria-pressed="true">模型感</button>
     <button id="btnLang">語言：雙語</button>
     <button id="btnHelp">玩法</button>
   </div>
 </div>
 
+<div id="mapHint" class="panel">拖曳移動地圖、滾輪或兩指縮放；點名牌就走過去。走動或再按「俯瞰地圖」回到人物視角。</div>
 <nav id="list" class="panel" hidden aria-label="地點清單">
   <h2>想去哪裡？點一下就走過去</h2>
   <div class="tabs"><button id="tabPlaces" aria-pressed="true">地點</button><button id="tabOffices" aria-pressed="false">處室</button><button id="tabRooms" aria-pressed="false">教室</button></div>
   <div class="search" id="searchBox" hidden><input id="q" type="search" autocomplete="off" placeholder="搜尋，例如 105、健康中心"></div>
+  <div class="chips" id="chips"></div>
   <ol id="listOl"></ol>
 </nav>
 
@@ -254,6 +288,7 @@ const mat = (c, o={}) => new T.MeshStandardMaterial(Object.assign({color:c, roug
 const colliders = [];
 const occluders = [];
 const footprints = [];
+const TREES = [];
 function addCollider(x,z,w,d){ colliders.push({minX:x-w/2,maxX:x+w/2,minZ:z-d/2,maxZ:z+d/2}); }
 function shadowy(m){ m.castShadow = true; m.receiveShadow = true; return m; }
 function plane(w,d,color,x,z,y){
@@ -521,19 +556,31 @@ const lateTextures = [];
 
 /* ---------- labels ---------- */
 const labels = [];
-function makeLabel(text, x, y, z, sub){
+
+const CATS=[{k:'all',zh:'全部',en:'All',c:'#2b2420'},{k:'hist',zh:'古蹟歷史',en:'Heritage',c:'#a8432f'},{k:'bld',zh:'教學行政',en:'Buildings',c:'#33689e'},
+  {k:'sport',zh:'運動',en:'Sports',c:'#c9821f'},{k:'space',zh:'庭園空間',en:'Spaces',c:'#4c8a46'},{k:'extra',zh:'校外與彩蛋',en:'Beyond & extras',c:'#7d55a0'}];
+const CAT_OF=(()=>{ const m={}; const set=(k,ids)=>ids.split(' ').forEach(i=>m[i]=k);
+  set('hist','genkan auditorium oldgate oldhall arch'); set('bld','hongdao renai renaiFront bridge pinkwing qinxue science science2 arts library');
+  set('sport','field courts stage tennis covered pool pe kgym mingde'); set('space','gate island sun passage waxapple yard2 arcade karesansui avenue banyan yard3 ziqing deadtree relief food');
+  set('extra','park railway heron'); return id=>m[id]||'space'; })();
+const catColor=id=>CATS.find(c=>c.k===CAT_OF(id)).c;
+let catSel='all'; try{ catSel=localStorage.getItem('tnssh-cat')||'all'; }catch(e){}
+const catOn=k=>catSel==='all'||k===catSel;
+const MINOR=new Set(['renaiFront','bridge','yard3','deadtree','science2','relief','passage','arcade','sun','island','avenue','food','heron']);
+function makeLabel(text, x, y, z, sub, color){
   const c = document.createElement('canvas'); const g = c.getContext('2d');
   const fs = 44, sf='600 26px "Noto Sans TC", sans-serif'; g.font = `900 ${fs}px "Noto Serif TC", serif`;
   let w = g.measureText(text).width; if(sub){ g.font=sf; w=Math.max(w,g.measureText(sub).width); }
   c.width = Math.ceil(w) + 48; c.height = sub ? 108 : 76;
   g.fillStyle = '#f6efe2'; g.strokeStyle = '#2b2420'; g.lineWidth = 4;
   g.fillRect(2,2,c.width-4,c.height-4); g.strokeRect(2,2,c.width-4,c.height-4);
+  if(color){ g.fillStyle=color; g.fillRect(2,2,c.width-4,10); }
   g.fillStyle = '#2b2420'; g.textBaseline = 'middle'; g.textAlign = 'center';
-  g.font = `900 ${fs}px "Noto Serif TC", serif`; g.fillText(text, c.width/2, sub ? 40 : c.height/2+2);
+  g.font = `900 ${fs}px "Noto Serif TC", serif`; g.fillText(text, c.width/2, sub ? 42 : c.height/2+4);
   if(sub){ g.font=sf; g.fillStyle='#a8432f'; g.fillText(sub, c.width/2, 82); }
   const tex = new T.CanvasTexture(c); tex.minFilter = T.LinearFilter; tex.encoding = T.sRGBEncoding;
   const sp = new T.Sprite(new T.SpriteMaterial({map:tex, depthWrite:false, transparent:true}));
-  sp.scale.set(c.width*0.085, c.height*0.085, 1); sp.position.set(x,y,z); sp.renderOrder = 5;
+  sp.scale.set(c.width*0.085, c.height*0.085, 1); sp.userData.base=sp.scale.clone(); sp.position.set(x,y,z); sp.renderOrder = 5;
   scene.add(sp); labels.push(sp); return sp;
 }
 
@@ -795,80 +842,97 @@ court(368,194,414,264,0x5f9a6e,null,true); court(416,194,462,264,0x5f9a6e,null,t
   footprints.push({x:cx,z:cz,w:2*R0,d:L+2*R0,track:{R:R0,band}});
 })();
 
-// 藝能大樓
-// 藝能大樓：紅磚、每層白色腰帶、白框分格窗、一樓騎樓、屋頂磚塔與南端圓柱玻璃樓梯間
+// 藝能大樓（依操場側照片）：北半部 3、4 樓凸出的混凝土窗框；南半部 3、4 樓是混凝土直肋＋白格窗，壓在二樓大平台上；
+// 二樓平台前緣是弧形紅磚矮牆，寫「藝能館 Arts and Life」；南端是疊起來的玻璃樓梯間；屋頂兩座磚造樓梯塔（灰白腰帶）
 (function(){
-  const r=R(635,75,722,232), H=16, G=4;
-  // 一樓：內縮的暗色牆＋西側橘色大柱（騎樓）
-  const G2=8, xW=r.x-r.w/2, xE=r.x+r.w/2, xC=X(674), z0=r.z-r.d/2, z1=r.z+r.d/2;
-  const inner=shadowy(new T.Mesh(new T.BoxGeometry(r.w-5,G,r.d-2),mat(0x5b4a42))); inner.position.set(r.x+2.5,G/2,r.z); scene.add(inner); occluders.push(inner);
-  addCollider(r.x+2.5,r.z,r.w-5,r.d-2);
-  const colM=mat(0xd9835a), whiteM=mat(0xf2efe8), orangeM=mat(0xe0915f), conc=mat(0xb9b3a8);
-  const zA=Z(127), zB=Z(180), zc=(zA+zB)/2, rz=(zB-zA)/2, rx=6, xR=xW+6;   // 演藝廳那一段
-  // 一樓騎樓柱（平台那段改成三根橘色大柱，一路撐到三樓）
-  const n=Math.round(r.d/6);
-  for(let i=0;i<=n;i++){ const cz=z0+0.5+i*(r.d-1)/n; if(cz>zA-1&&cz<zB+1) continue;
-    const c=shadowy(new T.Mesh(new T.BoxGeometry(0.9,G,0.9),mat(0x9b4a35))); c.position.set(xW+0.5,G/2,cz); scene.add(c); addCollider(xW+0.5,cz,0.9,0.9); }
-  [zc-rz*0.7,zc,zc+rz*0.7].forEach(cz=>{ const c=shadowy(new T.Mesh(new T.BoxGeometry(1.5,G2,1.5),colM)); c.position.set(xW+0.9,G2/2,cz); scene.add(c); addCollider(xW+0.9,cz,1.5,1.5); });
-  // 二樓：管樂社、演藝廳、準備室整層；演藝廳那段往內退，外面就是平台
-  const e2s=facadeMat(STYLES.yineng2,r.d,1), rM=mat(0x8a7f78);
-  function blk2(x0,x1,za,zb){ const w=x1-x0, d=zb-za, ee=facadeMat(STYLES.yineng2,w,1), ss=facadeMat(STYLES.yineng2,d,1);
-    const m=shadowy(new T.Mesh(new T.BoxGeometry(w,G2-G,d),[ss,ss,rM,rM,ee,ee])); m.position.set((x0+x1)/2,G+(G2-G)/2,(za+zb)/2); scene.add(m); occluders.push(m); }
-  blk2(xW,xE,z0,zA); blk2(xW,xE,zB,z1); blk2(xR,xE,zA,zB);
-  // 二樓平台：退縮的部分＋往操場凸出的弧形
-  const edge=[]; for(let k=0;k<=18;k++){ const an=-Math.PI/2+Math.PI*k/18; edge.push([xW-rx*Math.cos(an), zc+rz*Math.sin(an)]); }
-  const sh=new T.Shape(); sh.moveTo(xR,-zA); edge.forEach(([x,z])=>sh.lineTo(x,-z)); sh.lineTo(xR,-zB); sh.lineTo(xR,-zA);
-  const deck=shadowy(new T.Mesh(new T.ExtrudeGeometry(sh,{depth:0.6,bevelEnabled:false}),mat(0xd8d2c6)));
-  deck.rotation.x=-Math.PI/2; deck.position.y=G-0.6; scene.add(deck);
-  function rail(xa,za,xb,zb,y,hM){ const L=Math.hypot(xb-xa,zb-za); if(L<0.05) return; const ang=Math.atan2(xb-xa,zb-za);
-    const w=shadowy(new T.Mesh(new T.BoxGeometry(0.3,1.1,L+0.1),whiteM)); w.position.set((xa+xb)/2,y+0.55,(za+zb)/2); w.rotation.y=ang; scene.add(w);
-    const f=new T.Mesh(new T.BoxGeometry(0.36,hM,L+0.1),orangeM); f.position.set((xa+xb)/2,y-hM/2,(za+zb)/2); f.rotation.y=ang; scene.add(f); }
-  for(let k=3;k<edge.length-1;k++) rail(edge[k][0],edge[k][1],edge[k+1][0],edge[k+1][1],G,1.0);
-  // 一樓西邊的小天台（比地面高一些），平台下方
-  const PH=1.2, tx0=xW-rx-2.5, tz0=zA-8, tz1=zB+2;
-  const ter=shadowy(new T.Mesh(new T.BoxGeometry(xW-tx0,PH,tz1-tz0),conc)); ter.position.set((xW+tx0)/2,PH/2,(tz0+tz1)/2); scene.add(ter);
-  const terTop=new T.Mesh(new T.BoxGeometry(xW-tx0,0.08,tz1-tz0),mat(0xd8d2c6)); terTop.position.set((xW+tx0)/2,PH+0.04,(tz0+tz1)/2); terTop.receiveShadow=true; scene.add(terTop);
-  addCollider((xW+tx0)/2,(tz0+tz1)/2,xW-tx0,tz1-tz0);
-  rail(tx0,tz0,tx0,tz1-3.4,PH,0.01); rail(tx0,tz0,xW,tz0,PH,0.01);
-  // 地面 → 小天台：貨櫃屋旁邊的樓梯
-  for(let i=0;i<5;i++){ const h=(i+1)*PH/5; const st=new T.Mesh(new T.BoxGeometry(3,h,0.5),conc); st.position.set(tx0+1.6,h/2,tz1+2.5-0.25-i*0.5); st.receiveShadow=true; scene.add(st); }
-  addCollider(tx0+1.6,tz1+1.25,3,2.5);
-  const cont=shadowy(new T.Mesh(new T.BoxGeometry(2.5,2.6,6),mat(0xb3352e))); cont.position.set(tx0+1.4,1.3,tz1+6.2); scene.add(cont); addCollider(tx0+1.4,tz1+6.2,2.5,6);
-  const cRoof=new T.Mesh(new T.BoxGeometry(2.7,0.15,6.2),mat(0xe9e4da)); cRoof.position.set(tx0+1.4,2.65,tz1+6.2); scene.add(cRoof);
-  footprints.push({x:tx0+1.4,z:tz1+6.2,w:2.5,d:6,c:'#b3352e'});
-  // 小天台 → 二樓平台：沿著大樓往上走的樓梯，接到平台北端
-  const sN=12, sRun=0.5, sx0=xW-3.3, sx1=xW-0.2;
-  for(let i=0;i<sN;i++){ const h=PH+(i+1)*(G-PH)/sN; const st=new T.Mesh(new T.BoxGeometry(sx1-sx0,h,sRun),conc);
-    st.position.set((sx0+sx1)/2,h/2,zA-sN*sRun+sRun/2+i*sRun); st.receiveShadow=true; scene.add(st); }
-  const land=new T.Mesh(new T.BoxGeometry(sx1-sx0+0.2,0.6,3),mat(0xd8d2c6)); land.position.set((sx0+sx1)/2,G-0.3,zA+1.2); scene.add(land);
-  const sL=sN*sRun, sRise=G-PH, sAng=Math.atan2(sRise,sL);
-  const sw=shadowy(new T.Mesh(new T.BoxGeometry(0.3,1.0,Math.hypot(sL,sRise)),whiteM)); sw.position.set(sx0-0.15,PH+sRise/2+0.7,zA-sL/2); sw.rotation.x=sAng; scene.add(sw);
-  footprints.push({x:(xW+tx0)/2,z:(tz0+tz1)/2,w:xW-tx0,d:tz1-tz0,c:'#cfc8bc'});
-  // 三、四樓：白框直條窗的紅磚量體，壓在平台上方
-  const UH=H-G2, side=facadeMat(STYLES.yineng2,r.d*1.6,2), end=facadeMat(STYLES.yineng2,r.w*1.6,2), roof=mat(0x8a7f78);
-  const up=shadowy(new T.Mesh(new T.BoxGeometry(r.w,UH,r.d),[end,end,roof,roof,side,side]));
-  up.position.set(r.x,G2+UH/2,r.z); scene.add(up); occluders.push(up);
-  const soffit=new T.Mesh(new T.BoxGeometry(r.w+0.4,0.5,r.d+0.4),mat(0xeeeae2)); soffit.position.set(r.x,G2,r.z); scene.add(soffit);
-  const slab=new T.Mesh(new T.BoxGeometry(r.w+0.4,0.5,r.d+0.4),mat(0xeeeae2)); slab.position.set(r.x,G,r.z); scene.add(slab);
-  const par=shadowy(new T.Mesh(new T.BoxGeometry(r.w+0.6,0.9,r.d+0.6),mat(0xeeeae2))); par.position.set(r.x,H+0.45,r.z); scene.add(par);
-  // 屋頂磚造樓梯塔
-  function tower(px,py,w,d,h){
-    const t=shadowy(new T.Mesh(new T.BoxGeometry(w,h,d),mat(0x9b4a35))); t.position.set(X(px),H+h/2,Z(py)); scene.add(t);
-    [0.35,0.75].forEach(f=>{ const b=new T.Mesh(new T.BoxGeometry(w+0.3,0.5,d+0.3),mat(0xeeeae2)); b.position.set(X(px),H+h*f,Z(py)); scene.add(b); });
-    const cap=new T.Mesh(new T.BoxGeometry(w+0.5,0.6,d+0.5),mat(0xeeeae2)); cap.position.set(X(px),H+h+0.3,Z(py)); scene.add(cap);
-  }
-  tower(668,112,10,9,7.5);
-  tower(690,196,9,8,4.5);
-  const tank=new T.Mesh(new T.BoxGeometry(3,2.4,3),mat(0xd9d6cf)); tank.position.set(X(700),H+1.2,Z(95)); scene.add(tank);
-  // 南端圓柱形玻璃樓梯間
-  const gx=r.x-r.w/2+5, gz=r.z+r.d/2-4;
-  const glass=new T.Mesh(new T.CylinderGeometry(4.2,4.2,H+2,24,1,true),new T.MeshStandardMaterial({color:0xbfd6df,transparent:true,opacity:0.55,roughness:0.15,side:T.DoubleSide}));
-  glass.position.set(gx,(H+2)/2,gz); scene.add(glass);
-  for(let y=0;y<=H+2;y+=3.6){ const ring=new T.Mesh(new T.CylinderGeometry(4.35,4.35,0.45,24),mat(0xf2efe8)); ring.position.set(gx,y+0.2,gz); scene.add(ring); }
-  const stair=new T.Mesh(new T.CylinderGeometry(0.6,0.6,H+2,8),mat(0xe8e4dc)); stair.position.set(gx,(H+2)/2,gz); scene.add(stair);
-  addCollider(gx,gz,8.4,8.4);
+  const r=R(635,75,722,232), H=16, G=4, F2=8;
+  const xW=r.x-r.w/2, xE=r.x+r.w/2, z0=r.z-r.d/2, z1=r.z+r.d/2, zm=z0+r.d*0.47;
+  const concM=mat(0xb3ada2,{roughness:0.95}), concD=mat(0x9d978c,{roughness:0.95}), whiteM=mat(0xf4f2ec,{roughness:0.6});
+  const BRICK=(g,w=64,h=64)=>{ brickCanvas(g,w,h,'#a9644a','#9b6a58',4,12); for(let i=0;i<5;i++){ g.fillStyle=`rgba(120,115,105,${0.08+((i*37)%5)*0.02})`; g.fillRect((i*23)%w,0,3+(i%3)*3,h); } };
+  const bandBrick=(rx,ry)=>texMat('artsBand',rx,ry,64,64,g=>{ BRICK(g); g.fillStyle='#bbb4a6'; g.fillRect(0,0,64,9); g.fillStyle='rgba(0,0,0,.10)'; g.fillRect(0,9,64,2); });
+  const brick1F=(rx)=>texMat('arts1F',rx,1,128,64,g=>{ BRICK(g,128,64); g.fillStyle='#c9c3b7'; g.fillRect(0,0,128,5);
+    g.fillStyle='#d9d6cf'; g.fillRect(50,20,30,28); g.fillStyle='#38434a'; g.fillRect(52,22,26,24); g.fillStyle='#d9d6cf'; for(let x=54;x<78;x+=4) g.fillRect(x,22,1.5,24); });
+  const plainBrick=(rx,ry)=>texMat('artsPlain',rx,ry,64,64,BRICK);
+  const finT=(rx,ry)=>texMat('artsFin',rx,ry,64,64,g=>{ BRICK(g);
+    g.fillStyle='#b7b1a5'; g.fillRect(0,0,6,64); g.fillRect(58,0,6,64);
+    [[13,27],[35,49]].forEach(([a,b])=>{ g.fillStyle='#f5f3ee'; g.fillRect(a,6,b-a,50); g.fillStyle='#2f3b42'; g.fillRect(a+2,8,b-a-4,46);
+      g.fillStyle='#f5f3ee'; for(let y=13;y<54;y+=7) g.fillRect(a+2,y,b-a-4,2.5); g.fillRect((a+b)/2-0.8,8,1.6,46); });
+    g.fillStyle='rgba(0,0,0,.12)'; g.fillRect(6,0,2,64); });
+  const winT=texMat('artsBayWin',1,1,64,64,g=>{ g.fillStyle='#f4f2ec'; g.fillRect(0,0,64,64); g.fillStyle='#3a4850'; g.fillRect(6,6,52,52);
+    g.fillStyle='#f4f2ec'; g.fillRect(30,6,4,52); g.fillRect(6,24,52,3); g.fillStyle='rgba(255,255,255,.25)'; g.fillRect(8,8,20,14); });
+  const add=(m,occ)=>{ scene.add(m); if(occ) occluders.push(m); return m; };
+  function box(w,h,d,x,y,z,m,occ){ return add(shadowy(new T.Mesh(new T.BoxGeometry(w,h,d),m)).translateX(x).translateY(y).translateZ(z),occ); }
+  const D=r.w, Ln=z1-z0, Lnorth=zm-z0, Lsouth=z1-zm;
+
+  // 一樓：整排紅磚，西面有格柵窗
+  const w1=brick1F(Ln/9);
+  box(D,G,Ln,r.x,G/2,r.z,[plainBrick(Ln/6,1),w1,plainBrick(1,1),plainBrick(1,1),plainBrick(D/6,1),plainBrick(D/6,1)],true);
+  addCollider(r.x,r.z,D,Ln);
+  // 一樓頂的混凝土飾帶
+  box(0.5,0.9,Ln,xW-0.1,G-0.45,r.z,concM);
+  // 二樓北段：牆退 2.5 m，前面是混凝土門框柱列的陽台
+  box(D-2.5,G,Lnorth,r.x+1.25,G+G/2,z0+Lnorth/2,[plainBrick(Lnorth/6,1),brick1F(Lnorth/9),plainBrick(1,1),plainBrick(1,1),plainBrick(D/6,1),plainBrick(D/6,1)],true);
+  box(0.35,1.0,Lnorth,xW+0.2,G+0.5,z0+Lnorth/2,concM);
+  for(let z=z0+1.2; z<zm-0.5; z+=5.2){ box(0.8,G,0.8,xW+0.45,G+G/2,z,concM); box(2.4,0.6,0.8,xW+1.3,F2-0.3,z,concM); }
+  // 二樓南段：演藝廳外的大平台（牆退 7 m），紅磚柱撐著上面的直肋量體
+  const PD=7;
+  const darkW=brick1F(Lsouth/9).clone(); darkW.color=new T.Color(0x6e625c);
+  box(D-PD,G,Lsouth,r.x+PD/2,G+G/2,zm+Lsouth/2,[plainBrick(Lsouth/6,1),darkW,plainBrick(1,1),plainBrick(1,1),plainBrick(D/6,1),plainBrick(D/6,1)],true);
+  const soffit=new T.Mesh(new T.BoxGeometry(PD,0.3,Lsouth),mat(0x8f8a84)); soffit.position.set(xW+PD/2,F2-0.15,zm+Lsouth/2); scene.add(soffit);
+  for(let z=zm+2.5; z<z1-1; z+=6.5) box(1.0,G,1.0,xW+PD*0.55,G+G/2,z,plainBrick(1,1));
+  // 平台前緣弧形紅磚矮牆＋「藝能館 Arts and Life」
+  const zp0=zm+3.5, zDoor=z1-6.5;
+  const parM=[plainBrick(1,1),plainBrick(4,1),concM,concM,plainBrick(1,1),plainBrick(1,1)];
+  box(0.4,1.2,zDoor-1.3-zp0,xW+0.2,G+0.6,(zp0+zDoor-1.3)/2,parM);
+  box(0.4,1.2,z1-0.4-(zDoor+1.3),xW+0.2,G+0.6,(z1-0.4+zDoor+1.3)/2,parM);
+  for(let k=0;k<8;k++){ const a0=Math.PI/2*k/8, a1=Math.PI/2*(k+1)/8, R0=3.2;
+    const p0=[xW+R0-R0*Math.cos(a0), zp0-R0*Math.sin(a0)], p1=[xW+R0-R0*Math.cos(a1), zp0-R0*Math.sin(a1)];
+    const L=Math.hypot(p1[0]-p0[0],p1[1]-p0[1]); const s=box(0.4,1.2,L+0.06,(p0[0]+p1[0])/2+0.2,G+0.6,(p0[1]+p1[1])/2,parM); s.rotation.y=Math.atan2(p1[0]-p0[0],p1[1]-p0[1]); }
+  const signT=drawTex(1024,96,g=>{ g.clearRect(0,0,1024,96); g.fillStyle='#e8d9a8'; g.font='900 62px "Noto Serif TC", serif'; g.textAlign='center'; g.textBaseline='middle';
+    ['藝','能','館'].forEach((c,i)=>g.fillText(c,120+i*390,44)); g.font='italic 700 22px Georgia, serif'; g.fillStyle='#efe6c8'; g.fillText('Arts and Life',512,84); });
+  lateTextures.push(signT);
+  const sign=new T.Mesh(new T.PlaneGeometry(zDoor-1.3-zp0-0.4,1.1),new T.MeshStandardMaterial({map:signT,transparent:true,roughness:0.6}));
+  sign.rotation.y=-Math.PI/2; sign.position.set(xW-0.02,G+0.6,(zp0+zDoor-1.3)/2); scene.add(sign);
+  // 三、四樓北段：紅磚＋灰白腰帶，凸出的混凝土窗框（每個兩層），中間一扇大格窗
+  box(D,F2,Lnorth,r.x,F2+F2/2,z0+Lnorth/2,[plainBrick(Lnorth/6,2),bandBrick(Lnorth/6,2),plainBrick(1,1),plainBrick(1,1),bandBrick(D/6,2),bandBrick(D/6,2)],true);
+  const bays=[]; for(let i=0;i<6;i++) bays.push(z0+4+i*((Lnorth-12)/5)+(i>=3?1.5:0));
+  bays.forEach(z=>{ box(1.0,F2+1.2,2.1,xW-0.5,F2+F2/2-0.4,z,concD);
+    [F2+2,F2+G+2].forEach(y=>{ const w=new T.Mesh(new T.PlaneGeometry(1.5,1.7),winT); w.rotation.y=-Math.PI/2; w.position.set(xW-1.02,y,z); scene.add(w);
+      box(1.1,0.18,2.1,xW-0.55,y-1.0,z,concM); }); });
+  { const big=new T.Mesh(new T.PlaneGeometry(4.6,6.2),texMat('artsBig',1,1,64,96,g=>{ g.fillStyle='#f4f2ec'; g.fillRect(0,0,64,96); g.fillStyle='#3a4850';
+      for(let i=0;i<4;i++) for(let j=0;j<6;j++) g.fillRect(3+i*15.2,3+j*15.4,12.6,12.6); }));
+    big.rotation.y=-Math.PI/2; big.position.set(xW-0.03,F2+3.6,zm-3.4); scene.add(big); }
+  // 三、四樓南段：直肋白格窗量體，整個壓在平台上
+  box(D,F2,Lsouth,r.x,F2+F2/2,zm+Lsouth/2,[plainBrick(Lsouth/6,2),finT(Lsouth/4,2),plainBrick(1,1),plainBrick(1,1),finT(D/4,2),plainBrick(D/6,2)],true);
+  for(let z=zm; z<=z1+0.01; z+=4) box(0.5,F2+0.4,0.45,xW-0.25,F2+F2/2,z,concM);
+  box(0.9,F2+0.6,1.2,xW-0.2,F2+F2/2,zm,concM);
+  // 屋頂女兒牆
+  box(D+0.4,0.6,Ln+0.4,r.x,H+0.3,r.z,concM);
+  // 南端玻璃樓梯間（二到四樓，一層一層的混凝土板）
+  { const gx=xW+5.5, gz=z1+2.2, gw=7, gd=4.4;
+    const glass=new T.Mesh(new T.BoxGeometry(gw,F2+2,gd),new T.MeshStandardMaterial({color:0xa9c6d2,transparent:true,opacity:0.6,roughness:0.12,metalness:0.1}));
+    glass.position.set(gx,G+(F2+2)/2+1,gz); scene.add(glass);
+    for(let y=G; y<=H+1; y+=G){ box(gw+0.5,0.45,gd+0.5,gx,y,gz,concM); }
+    box(gw+0.5,0.6,gd+0.5,gx,H+1.4,gz,plainBrick(1,1));
+    [[-1],[1]].forEach(([s])=>{ box(0.25,F2+2,0.25,gx+s*gw/2,G+(F2+2)/2+1,gz+gd/2,whiteM); });
+    for(let y=G+1;y<H;y+=G) box(0.12,2.4,1.3,gx-gw/2-0.05,y+1.3,gz-gd/2+0.8,whiteM);
+    box(3.5,G,3.5,gx,G/2,gz-0.3,plainBrick(1,1)); addCollider(gx,gz-0.3,3.5,3.5);
+    footprints.push({x:gx,z:gz,w:gw,d:gd,c:'#bfd6df'}); }
+  // 屋頂樓梯塔：中段一高一低兩座並排、南端一座
+  function tower(x,z,w,d,h){ box(w,h,d,x,H+h/2,z,bandBrick(w/6,h/3.2),false); box(w+0.3,0.4,d+0.3,x,H+h+0.2,z,concM); }
+  tower(xW+11,zm-5,7.5,7,7.2); tower(xW+11,zm-11.5,6,6,5.6); tower(xW+12,z1-4.5,7,8,3.6);
+  { const ant=new T.Mesh(new T.CylinderGeometry(0.05,0.05,3.5,5),mat(0x666666)); ant.position.set(xW+11,H+7.2+1.75,zm-5); scene.add(ant); }
+  // 跑道邊的擋土牆與台階（一樓前面的小天台）、上二樓平台的戶外樓梯、貨櫃屋
+  const PH=0.9, pw=3;
+  box(pw,PH,Ln,xW-pw/2,PH/2,r.z,[concM,concM,mat(0xcfc8bc),concM,concM,concM]); addCollider(xW-pw/2,r.z,pw,Ln);
+  const vent=new T.Mesh(new T.PlaneGeometry(Lnorth-6,0.5),texMat('artsVent',(Lnorth-6)/1.2,1,32,16,g=>{ g.fillStyle='#8a857c'; g.fillRect(0,0,32,16); g.fillStyle='#4b4842'; for(let x=2;x<32;x+=4) g.fillRect(x,2,2,12); }));
+  vent.rotation.y=-Math.PI/2; vent.position.set(xW-pw-0.02,0.45,z0+Lnorth/2); scene.add(vent);
+  [z0+Lnorth*0.55, zm+6].forEach(z=>{ for(let i=0;i<3;i++){ const h=(i+1)*PH/3; box(0.4,h,3.2,xW-pw-1.2+i*0.4,h/2,z,mat(0xcfc8bc)); } addCollider(xW-pw-0.8,z,1.2,3.2); });
+  { const sN=10, run=0.55, x0=xW-pw, wS=2.2; for(let i=0;i<sN;i++){ const h=PH+(i+1)*(G-PH)/sN; box(run,h,wS,x0+0.3-(sN-i)*run+run, h/2, zDoor, mat(0xcfc8bc)); }
+    box(sN*run,0.9,0.2,x0-sN*run/2+0.3,(G+PH)/2+0.6,zDoor-wS/2-0.1,whiteM).rotation.x=0;
+    addCollider(x0-sN*run/2+0.3,zDoor,sN*run,wS); }
+  { const cx=xW-2, cz=z1+7.5; box(2.5,2.6,6,cx,1.3,cz,mat(0xb3352e)); box(2.7,0.15,6.2,cx,2.65,cz,mat(0xe9e4da)); addCollider(cx,cz,2.5,6); footprints.push({x:cx,z:cz,w:2.5,d:6,c:'#b3352e'}); }
   footprints.push({x:r.x,z:r.z,w:r.w,d:r.d,c:'#b8705a'});
-  footprints.push({x:gx,z:gz,w:8.4,d:8.4,c:'#bfd6df',round:true});
 })();
 // ---- 磚牆材質（紅磚＋灰白石材腰帶，用在紅樓、小禮堂）
 const STONE_BRICK = (g,w,h)=>{ brickCanvas(g,w,h,'#b24f38','#cdbcaa',8,22); g.fillStyle='#d6d0c3'; g.fillRect(0,0,w,14); g.fillStyle='rgba(0,0,0,.10)'; g.fillRect(0,14,w,2); };
@@ -1624,7 +1688,7 @@ tree(214,446,1.2,true);
 
 /* ---------- trees ---------- */
 function tree(px,py,s=1,banyan=false,collide=true){
-  const x=X(px), z=Z(py);
+  const x=X(px), z=Z(py); TREES.push({x,z,s:s*(banyan?1.8:1)});
   const g = new T.Group(); const k = banyan?1.8:1;
   const tr = shadowy(new T.Mesh(new T.CylinderGeometry(0.35*s*k,0.5*s*k,3.2*s,7),trunkM)); tr.position.y=1.6*s; g.add(tr);
   const lm = leafMs[(Math.abs(px*7+py*3)|0)%3];
@@ -2215,6 +2279,7 @@ function applyTime(h){
   fill.intensity=0.18*(1-night)+0.3*night; fill.color.copy(lin(0x8fa8e0));
   stars.material.opacity=night*0.9; moon.material.opacity=night;
   nightLights.forEach(l=>l.intensity=night*3);
+  if(window.__polNight) window.__polNight(night);
   glowMats.forEach(g=>g.m.emissiveIntensity=g.base*(1+night*3.5));
   const warm=document.getElementById('warm'); if(warm) warm.style.opacity=String(1+night*0.8);
   // 學生：08:00–17:00 全部；早上到校、放學陸續離開；晚上幾乎沒人
@@ -2278,7 +2343,7 @@ Object.keys(FLOORS).forEach(pid=>FLOORS[pid].zones.forEach((z,zi)=>Object.keys(z
 const DIR = {};
 ROOMS.forEach(r=>{ if(isClass(r.name)) return; (DIR[r.pid]=DIR[r.pid]||[]).push([r.fl,r.name,ROOM_EN[r.name]||r.name,r]); });
 Object.keys(EXTRA).forEach(pid=>EXTRA[pid].forEach(([fl,n])=>{ if(!(DIR[pid]||[]).some(x=>x[1]===n)) (DIR[pid]=DIR[pid]||[]).push([fl,n,ROOM_EN[n]||n,null]); }));
-const EN = {"gate": {"n": "Main Gate", "k": "Entrance", "d": "The main gate on Gongyuan North Road. On the left is a stone wall carved with the school name and a sliding gate; the tall stone pillar in the middle reads \"National Tainan Second Senior High School\" from top to bottom; on the right is the guard house, whose LED board shows school news. Walk in and head north along the tree-lined driveway.", "f": "Founded in 1914 as Tainan Middle School under the Japanese colonial government, the first middle school in central and southern Taiwan. Renamed Tainan Prefectural Tainan First Middle School in 1922, and Taiwan Provincial Tainan Second Middle School in 1945."}, "park": {"n": "Tainan Park", "k": "Off campus", "d": "Tainan Park is right across from the main gate. Behind the red-pillared, green-tiled entrance arch are old banyan trees, and further in you will find Yan Pond and its island pavilion. Many students walk through the park on their way home.", "f": ""}, "island": {"n": "Entrance Median", "k": "Entrance", "d": "A tree-lined median runs up the middle of the driveway. Palm trees stand on the left; behind the hedge on the right is the entrance hall of Hong Dao Building. Go straight to the end and the yellow-brick wall with a mosaic is Ming-De Hall.", "f": ""}, "arch": {"n": "Strive for Perfection", "k": "School motto", "d": "A small gateway against the Gongyuan North Road wall, southwest of the fountain. It runs parallel to the wall and faces the campus, so people outside cannot see the words. Two red pillars hold up green glazed-tile eaves, and the beige plaque reads the school motto, 止於至善 \"Strive for the highest good\", from right to left.", "f": "The motto comes from The Great Learning: \"The way of great learning lies in manifesting bright virtue, in renewing the people, and in resting in the highest good.\""}, "sun": {"n": "Fountain", "k": "Red House", "d": "The fountain in the round plaza in front of the Red House. A black ring sculpture with a golden band stands in the stone pool, surrounded by brick paths, lawn and big trees. The motto gateway is to the southwest and the Red House arch is to the north.", "f": "The blog notes that in 2014, for the school's 100th anniversary, an artwork called \"Rising Sun\" was placed in front of the Red House, symbolizing a phoenix taking flight and the sun slowly rising."}, "genkan": {"n": "Red House", "k": "City monument", "d": "The old Red House entrance, just north of the fountain. Two two-story red brick buildings once stood here; after decades of wear they were rebuilt into the four-story Hong Dao Building, keeping only this south entrance. It has a huge arch with clearly cut voussoirs and an oversized keystone, three square openings above, round-arched windows at the sides, a horizontal band across the front, and a heavy projecting roof that echoes the stone base. Walk through the arch and the passage leads all the way north to the sports field.", "f": "Built mainly of brick and freely borrowing Western details, it is classed as \"red brick eclectic style\". The entrance hall has two round columns and two half columns, all in the Tuscan order."}, "passage": {"n": "Red House Passage", "k": "Hong Dao", "d": "The passage inside the Red House arch. Four white Tuscan columns stand in a row on mint-green bases, with a white arch in the middle. Beyond the arch is the red brick arcade between the two courtyards. On the right wall are a blue arched door and a notice board.", "f": ""}, "hongdao": {"n": "Hong Dao Building", "k": "Administration", "d": "The main administration building. Facing the central driveway, a wide stone staircase leads up to a two-story opening in the red brick wall. Six large white columns stand inside the entrance hall, so you only see them once you walk in. At the back of the hall is a green bronze relief with red and green \"TNSSH\" letters, and you can walk past it on either side to the wax apple courtyard and the ground-floor corridor. The north side keeps an old grey stone base with arched windows, and inside are two courtyards divided by a red brick arcade.", "f": "After more than 70 years the two original red buildings were worn out, so in 1991 they were rebuilt into today's four-story, courtyard-style red tile building, keeping the look of the Red House."}, "waxapple": {"n": "Wax Apple Courtyard", "k": "Hong Dao", "d": "The left courtyard of Hong Dao Building. A wax apple tree four stories tall grows in the middle, its crown higher than the corridors. In fruiting season you can look up and see red wax apples.", "f": ""}, "yard2": {"n": "B1 Plaza", "k": "Hong Dao", "d": "A green plaza one level below the ground floor. To the west is the ground-floor red brick arcade with potted plants on its roof, and a wide brick staircase comes straight down from it, with more stairs at both ends. The big tree behind the arcade is the wax apple tree. The north and south wings facing the courtyard are lined with curved balconies, and two wooden platforms with white stone seats sit on the green.", "f": ""}, "arcade": {"n": "Red Brick Arcade", "k": "Hong Dao", "d": "A ground-floor red brick arcade linking the north and south wings, with round arches on both sides and potted plants on the roof. Go through the arches on the left to reach the wax apple courtyard; on the right, one level down, is the B1 plaza, with stairs at both ends. The Red House passage is to the south, and going north takes you out to the sports field.", "f": ""}, "oldgate": {"n": "Old Gate", "k": "History", "d": "The southeast corner of the campus is cut at an angle, and the old gate sits on that diagonal, facing the corner of Beimen Road and Gongyuan North Road. It is closed now. The outer pillars have red brick panels; the two inner pillars are cream with red brick stripes. The left plaque reads \"National Tainan Second Senior High School\" and the right one \"Tainan Middle School (Japanese era)\", each pillar topped with a lamp. Behind the gate are an old banyan tree and the old white guard room.", "f": ""}, "railway": {"n": "Old Railway", "k": "Memory", "d": "Looking out from the old gate, across Beimen Road was once the Taiwan Railway main line, and students often heard trains during class. The tracks have since moved underground. Here they are brought back: wait a while and a Tze-Chiang express or a local train may suddenly appear and then fade away.", "f": "Turn on \"Sound\" at the top right to hear the train horn."}, "auditorium": {"n": "Small Auditorium", "k": "City monument", "d": "The former lecture hall of Tainan Middle School, a Japanese-era building that is now the school's small auditorium. Layers of red brick and grey stone alternate; the front has a large triangular gable with three round-arched windows, a porch with four brick columns, and a retro arcade of arched doors and windows. The simple, generous interior is perfect for mid-sized concerts.", "f": "Designated a Tainan City monument in 1997; restoration funded by the central government began in 2010 and was completed in 2014."}, "oldhall": {"n": "Old Classroom Building", "k": "History", "d": "A single-story building by the east wall, southeast of the small auditorium, standing on its own. White walls, a pale green tiled roof with a row of small clerestory windows, a front porch on white columns, and brown shutters. A wooden deck runs along the porch, and the dry garden lies right in front of it.", "f": ""}, "karesansui": {"n": "Dry Garden", "k": "Garden", "d": "A Japanese dry garden in front of the small auditorium, just outside the porch of the old classroom building. A rectangle of white gravel holds one tall standing stone and two low rocks, and a red brick wall with a round opening stands at the northwest corner, framing the auditorium. It gets messy with fallen leaves, but that is how it usually looks.", "f": ""}, "avenue": {"n": "Central Avenue", "k": "Path", "d": "The avenue running north from the Red House passage, out through Hong Dao Building to the sports field. On your left is the brick service corner of the north wing, with green bins and carts at the door; far ahead is the colonnade of Ming-De Hall.", "f": ""}, "arts": {"n": "Arts Building", "k": "Classrooms", "d": "The arts building on the east side of the sports field. Each floor of the red brick wall has a white band, and the windows are divided by white frames. Steps beside a red container lead up to a small first-floor terrace, and another flight climbs to the curved terrace outside the second-floor performance hall, under three big orange columns. The third and fourth floors are a brick block with tall white-framed windows, reached by the glass stairwell at the south end, two brick stair towers rise from the roof, and a round glass stairwell stands at the south end.", "f": "On sports day, classes line up on the field to march in, with this building as the backdrop."}, "field": {"n": "Sports Field", "k": "Sports", "d": "A north–south running track with a lawn in the middle. Morning assemblies, sports day and PE classes all happen here. Walk to the middle of the lawn and turn around to see the whole campus.", "f": "When the blogger visited in 2016 it was still a red clay track. Bike parking is at the north end, and the basketball courts are right next to the west side."}, "banyan": {"n": "Under the Banyans", "k": "School life", "d": "A row of big banyan trees on the south side of the field. On sports day each class sets up camp here, and during big exams tents are put up for waiting parents.", "f": ""}, "mingde": {"n": "Ming-De Hall", "k": "Gym", "d": "A large gym in yellow-brown tile. It faces east across the field toward the small auditorium: a long colonnade with \"明德堂 Ming-De Hall\" above it, and the school store right behind the columns. A big mosaic relief covers the south side of the southeast tower, and stairs lead up on the tower's west side.", "f": "Ming-De Hall is the gym, and the school co-op store is here too. Opening ceremonies, parent meetings and large assemblies are held here, with a stage on the first floor and stands on the second."}, "relief": {"n": "Ming-De Hall Relief", "k": "Art", "d": "The south wall of Ming-De Hall's southeast tower carries a large mosaic relief: a swirling blue sky with a black bird at the top, a big tree in the middle, a red-roofed white house at upper right, several figures around it, and rolling waves at the bottom.", "f": ""}, "courts": {"n": "Basketball Courts", "k": "Sports", "d": "Four green basketball courts with pink surrounds and blue hoops. To the east, past a row of trees, are the stage and the sports field; floodlights stand to the south.", "f": ""}, "stage": {"n": "Stage", "k": "Sports", "d": "The stage on the west side of the field, with a red brick base, white columns and a steel truss roof. It faces the field and the Arts Building to the east. The principal and directors stand here during morning assemblies and sports day.", "f": ""}, "tennis": {"n": "Tennis & Volleyball Courts", "k": "Sports", "d": "Clay tennis courts to the north, surrounded by a high wire fence, and concrete volleyball courts to the south. A red brick path lined with trees runs along the wall north of the tennis courts.", "f": ""}, "covered": {"n": "Covered Court", "k": "Sports", "d": "A court with a roof. PE classes move here on rainy days, and it is the coolest spot on a summer afternoon.", "f": ""}, "pool": {"n": "Swimming Pool", "k": "Sports", "d": "A swimming pool with a blue roof, north of the back Ren-Ai Building; further north is the curved roof of the covered court. Whale shark murals cover the pool wall, and a long shed with a blue corrugated roof stands to the south.", "f": ""}, "pe": {"n": "PE Office", "k": "Sports", "d": "A three-story grey-white building southeast of the pool, with window grilles, a railing and steel water tanks on the roof, and a blue corrugated shelter on the west side.", "f": ""}, "renai": {"n": "Ren-Ai Building", "k": "Classrooms", "d": "Classrooms for 10th and 11th graders. White floor slabs with brick-red tiles, open corridors with railings on every floor, and blue glass sunshades along the roof edge. Seen from Ming-De Hall, the east end of the front building has a white gable reading \"仁愛樓 Ren-Ai Building\", with an exposed concrete staircase and a glass canopy in front of it. Between the two buildings is a brick courtyard with big trees.", "f": "The blog describes it as \"classrooms for first- and second-year students\"."}, "renaiFront": {"n": "Ren-Ai Building Front", "k": "Ren-Ai", "d": "The east end of the front Ren-Ai Building seen from the west side of Ming-De Hall: a white gable reading \"仁愛樓 Ren-Ai Building\" above pink tiles, with an exposed concrete staircase, brown perforated railings and a glass canopy on top. The yellow-brown brick wall on the right is Ming-De Hall.", "f": ""}, "yard3": {"n": "Ren-Ai Courtyard", "k": "Ren-Ai", "d": "The courtyard between the two Ren-Ai buildings. A ring of hedges circles under the big tree, and a green metal ring sculpture stands in the middle.", "f": ""}, "ziqing": {"n": "Ziqing Pavilion", "k": "Pavilion", "d": "An octagonal pavilion in front of the front Ren-Ai Building, right outside the English and Social Studies offices. Green glazed tiles, red columns, three round steps, and a red brick plaza all around. Students often sit here between classes to chat or review vocabulary.", "f": ""}, "bridge": {"n": "Ren-Ai Bridge", "k": "Ren-Ai", "d": "A concrete frame extending south from the back Ren-Ai Building, with open corridors on each floor and a blue skylight on top. At the south end is a white stair tower with three round windows in a column and a pink-railed balcony; beyond it is the front building.", "f": ""}, "pinkwing": {"n": "English & Social Studies Offices", "k": "Ren-Ai", "d": "A small pink-tiled building next to the front Ren-Ai Building, larger at the bottom and smaller on top: the English office is on the ground floor and the Social Studies office on the set-back second floor, with a steel pergola on the roof terrace. The door has a canopy and a few steps, facing Ziqing Pavilion and the brick plaza.", "f": ""}, "deadtree": {"n": "Old Tree Trunk", "k": "Ren-Ai", "d": "An old tree trunk on the brick plaza in front of the front Ren-Ai Building, standing in an oval stone planter, with a hollow in its trunk.", "f": ""}, "kgym": {"n": "K Hall", "k": "Sports", "d": "A separate four-story red brick building west of the library, some distance away from Ziqing Pavilion, the English and Social Studies offices and the front Ren-Ai Building. The first two floors fill the whole footprint and the third and fourth floors are set back. On the left is a deep overhanging porch with glass doors and wide steps, the third-floor terrace has a green skylight canopy, and a big tree stands on the north side.", "f": ""}, "library": {"n": "Library", "k": "Study", "d": "A white four-story building. The second and third floors are wrapped in wooden horizontal louvers, \"Library\" is written on the ground floor, and 圖書館 is on the top floor. The entrance faces the brick plaza, and corridors on the first, second and third floors connect its north side to Qin Xue Building.", "f": ""}, "qinxue": {"n": "Qin Xue Building", "k": "Classrooms", "d": "A three-story pink-tiled building with a row of round-arched windows on the top floor and a columned arcade on the ground floor. The library is to the south of its west end, linked by corridors on three floors; a white round building stands at the east end, and a large brick plaza lies in front.", "f": ""}, "food": {"n": "Food Court", "k": "School life", "d": "The east end of the Qin Xue arcade, with lunch box, noodle and drink shops and tables under the arcade. The moment the lunch bell rings, this is where the first line forms.", "f": "The blog describes the food court as outside restaurants and drink shops."}, "science": {"n": "Science Building", "k": "Classrooms", "d": "The pink building just left of the main gate. The east side facing the driveway has triangular window hoods, a third-floor pergola terrace and an arched entrance; the north side facing the brick plaza has vertical piers, a crenellated parapet, two white columns at the entrance and a \"Science Building\" sign. The white dome on the roof is the planetarium.", "f": "Physics, chemistry, biology and earth science labs are all here, and the fourth floor has an AI experience classroom."}, "science2": {"n": "Science Building North Entrance", "k": "Classrooms", "d": "The Science Building seen from the brick plaza in front of Qin Xue Building: vertical piers, round-arched windows on the top floor, two white columns under the entrance canopy, and 科學館 written down the wall. The library is on your right.", "f": ""}, "heron": {"n": "Malayan Night Heron", "k": "Campus resident", "d": "A bird often seen on campus. It is not afraid of people and walks slowly across the lawn, looking for earthworms. Stop, and it will stop and look at you too.", "f": "The blogger also met one by surprise while touring the campus. It is nicknamed \"the silly big bird\", but it is actually a very focused hunter."}};
+const EN = {"gate": {"n": "Main Gate", "k": "Entrance", "d": "The main gate on Gongyuan North Road. On the left is a stone wall carved with the school name and a sliding gate; the tall stone pillar in the middle reads \"National Tainan Second Senior High School\" from top to bottom; on the right is the guard house, whose LED board shows school news. Walk in and head north along the tree-lined driveway.", "f": "Founded in 1914 as Tainan Middle School under the Japanese colonial government, the first middle school in central and southern Taiwan. Renamed Tainan Prefectural Tainan First Middle School in 1922, and Taiwan Provincial Tainan Second Middle School in 1945."}, "park": {"n": "Tainan Park", "k": "Off campus", "d": "Tainan Park is right across from the main gate. Behind the red-pillared, green-tiled entrance arch are old banyan trees, and further in you will find Yan Pond and its island pavilion. Many students walk through the park on their way home.", "f": ""}, "island": {"n": "Entrance Median", "k": "Entrance", "d": "A tree-lined median runs up the middle of the driveway. Palm trees stand on the left; behind the hedge on the right is the entrance hall of Hong Dao Building. Go straight to the end and the yellow-brick wall with a mosaic is Ming-De Hall.", "f": ""}, "arch": {"n": "Strive for Perfection", "k": "School motto", "d": "A small gateway against the Gongyuan North Road wall, southwest of the fountain. It runs parallel to the wall and faces the campus, so people outside cannot see the words. Two red pillars hold up green glazed-tile eaves, and the beige plaque reads the school motto, 止於至善 \"Strive for the highest good\", from right to left.", "f": "The motto comes from The Great Learning: \"The way of great learning lies in manifesting bright virtue, in renewing the people, and in resting in the highest good.\""}, "sun": {"n": "Fountain", "k": "Red House", "d": "The fountain in the round plaza in front of the Red House. A black ring sculpture with a golden band stands in the stone pool, surrounded by brick paths, lawn and big trees. The motto gateway is to the southwest and the Red House arch is to the north.", "f": "The blog notes that in 2014, for the school's 100th anniversary, an artwork called \"Rising Sun\" was placed in front of the Red House, symbolizing a phoenix taking flight and the sun slowly rising."}, "genkan": {"n": "Red House", "k": "City monument", "d": "The old Red House entrance, just north of the fountain. Two two-story red brick buildings once stood here; after decades of wear they were rebuilt into the four-story Hong Dao Building, keeping only this south entrance. It has a huge arch with clearly cut voussoirs and an oversized keystone, three square openings above, round-arched windows at the sides, a horizontal band across the front, and a heavy projecting roof that echoes the stone base. Walk through the arch and the passage leads all the way north to the sports field.", "f": "Built mainly of brick and freely borrowing Western details, it is classed as \"red brick eclectic style\". The entrance hall has two round columns and two half columns, all in the Tuscan order."}, "passage": {"n": "Red House Passage", "k": "Hong Dao", "d": "The passage inside the Red House arch. Four white Tuscan columns stand in a row on mint-green bases, with a white arch in the middle. Beyond the arch is the red brick arcade between the two courtyards. On the right wall are a blue arched door and a notice board.", "f": ""}, "hongdao": {"n": "Hong Dao Building", "k": "Administration", "d": "The main administration building. Facing the central driveway, a wide stone staircase leads up to a two-story opening in the red brick wall. Six large white columns stand inside the entrance hall, so you only see them once you walk in. At the back of the hall is a green bronze relief with red and green \"TNSSH\" letters, and you can walk past it on either side to the wax apple courtyard and the ground-floor corridor. The north side keeps an old grey stone base with arched windows, and inside are two courtyards divided by a red brick arcade.", "f": "After more than 70 years the two original red buildings were worn out, so in 1991 they were rebuilt into today's four-story, courtyard-style red tile building, keeping the look of the Red House."}, "waxapple": {"n": "Wax Apple Courtyard", "k": "Hong Dao", "d": "The left courtyard of Hong Dao Building. A wax apple tree four stories tall grows in the middle, its crown higher than the corridors. In fruiting season you can look up and see red wax apples.", "f": ""}, "yard2": {"n": "B1 Plaza", "k": "Hong Dao", "d": "A green plaza one level below the ground floor. To the west is the ground-floor red brick arcade with potted plants on its roof, and a wide brick staircase comes straight down from it, with more stairs at both ends. The big tree behind the arcade is the wax apple tree. The north and south wings facing the courtyard are lined with curved balconies, and two wooden platforms with white stone seats sit on the green.", "f": ""}, "arcade": {"n": "Red Brick Arcade", "k": "Hong Dao", "d": "A ground-floor red brick arcade linking the north and south wings, with round arches on both sides and potted plants on the roof. Go through the arches on the left to reach the wax apple courtyard; on the right, one level down, is the B1 plaza, with stairs at both ends. The Red House passage is to the south, and going north takes you out to the sports field.", "f": ""}, "oldgate": {"n": "Old Gate", "k": "History", "d": "The southeast corner of the campus is cut at an angle, and the old gate sits on that diagonal, facing the corner of Beimen Road and Gongyuan North Road. It is closed now. The outer pillars have red brick panels; the two inner pillars are cream with red brick stripes. The left plaque reads \"National Tainan Second Senior High School\" and the right one \"Tainan Middle School (Japanese era)\", each pillar topped with a lamp. Behind the gate are an old banyan tree and the old white guard room.", "f": ""}, "railway": {"n": "Old Railway", "k": "Memory", "d": "Looking out from the old gate, across Beimen Road was once the Taiwan Railway main line, and students often heard trains during class. The tracks have since moved underground. Here they are brought back: wait a while and a Tze-Chiang express or a local train may suddenly appear and then fade away.", "f": "Turn on \"Sound\" at the top right to hear the train horn."}, "auditorium": {"n": "Small Auditorium", "k": "City monument", "d": "The former lecture hall of Tainan Middle School, a Japanese-era building that is now the school's small auditorium. Layers of red brick and grey stone alternate; the front has a large triangular gable with three round-arched windows, a porch with four brick columns, and a retro arcade of arched doors and windows. The simple, generous interior is perfect for mid-sized concerts.", "f": "Designated a Tainan City monument in 1997; restoration funded by the central government began in 2010 and was completed in 2014."}, "oldhall": {"n": "Old Classroom Building", "k": "History", "d": "A single-story building by the east wall, southeast of the small auditorium, standing on its own. White walls, a pale green tiled roof with a row of small clerestory windows, a front porch on white columns, and brown shutters. A wooden deck runs along the porch, and the dry garden lies right in front of it.", "f": ""}, "karesansui": {"n": "Dry Garden", "k": "Garden", "d": "A Japanese dry garden in front of the small auditorium, just outside the porch of the old classroom building. A rectangle of white gravel holds one tall standing stone and two low rocks, and a red brick wall with a round opening stands at the northwest corner, framing the auditorium. It gets messy with fallen leaves, but that is how it usually looks.", "f": ""}, "avenue": {"n": "Central Avenue", "k": "Path", "d": "The avenue running north from the Red House passage, out through Hong Dao Building to the sports field. On your left is the brick service corner of the north wing, with green bins and carts at the door; far ahead is the colonnade of Ming-De Hall.", "f": ""}, "arts": {"n": "Arts Building", "k": "Classrooms", "d": "The arts building on the east side of the sports field, in red brick with grey concrete bands. On the north half, the third and fourth floors have a row of projecting concrete window bays; on the south half they become a block of concrete fins and white grid windows that sits on top of the second-floor terrace, whose curved brick parapet reads \"藝能館 Arts and Life\". Along the track runs a retaining wall with a small first-floor terrace, an outdoor stair at the south end climbs straight to the second-floor terrace next to a stacked glass stairwell, and two banded brick stair towers rise from the roof.", "f": "On sports day, classes line up on the field to march in, with this building as the backdrop."}, "field": {"n": "Sports Field", "k": "Sports", "d": "A north–south running track with a lawn in the middle. Morning assemblies, sports day and PE classes all happen here. Walk to the middle of the lawn and turn around to see the whole campus.", "f": "When the blogger visited in 2016 it was still a red clay track. Bike parking is at the north end, and the basketball courts are right next to the west side."}, "banyan": {"n": "Under the Banyans", "k": "School life", "d": "A row of big banyan trees on the south side of the field. On sports day each class sets up camp here, and during big exams tents are put up for waiting parents.", "f": ""}, "mingde": {"n": "Ming-De Hall", "k": "Gym", "d": "A large gym in yellow-brown tile. It faces east across the field toward the small auditorium: a long colonnade with \"明德堂 Ming-De Hall\" above it, and the school store right behind the columns. A big mosaic relief covers the south side of the southeast tower, and stairs lead up on the tower's west side.", "f": "Ming-De Hall is the gym, and the school co-op store is here too. Opening ceremonies, parent meetings and large assemblies are held here, with a stage on the first floor and stands on the second."}, "relief": {"n": "Ming-De Hall Relief", "k": "Art", "d": "The south wall of Ming-De Hall's southeast tower carries a large mosaic relief: a swirling blue sky with a black bird at the top, a big tree in the middle, a red-roofed white house at upper right, several figures around it, and rolling waves at the bottom.", "f": ""}, "courts": {"n": "Basketball Courts", "k": "Sports", "d": "Four green basketball courts with pink surrounds and blue hoops. To the east, past a row of trees, are the stage and the sports field; floodlights stand to the south.", "f": ""}, "stage": {"n": "Stage", "k": "Sports", "d": "The stage on the west side of the field, with a red brick base, white columns and a steel truss roof. It faces the field and the Arts Building to the east. The principal and directors stand here during morning assemblies and sports day.", "f": ""}, "tennis": {"n": "Tennis & Volleyball Courts", "k": "Sports", "d": "Clay tennis courts to the north, surrounded by a high wire fence, and concrete volleyball courts to the south. A red brick path lined with trees runs along the wall north of the tennis courts.", "f": ""}, "covered": {"n": "Covered Court", "k": "Sports", "d": "A court with a roof. PE classes move here on rainy days, and it is the coolest spot on a summer afternoon.", "f": ""}, "pool": {"n": "Swimming Pool", "k": "Sports", "d": "A swimming pool with a blue roof, north of the back Ren-Ai Building; further north is the curved roof of the covered court. Whale shark murals cover the pool wall, and a long shed with a blue corrugated roof stands to the south.", "f": ""}, "pe": {"n": "PE Office", "k": "Sports", "d": "A three-story grey-white building southeast of the pool, with window grilles, a railing and steel water tanks on the roof, and a blue corrugated shelter on the west side.", "f": ""}, "renai": {"n": "Ren-Ai Building", "k": "Classrooms", "d": "Classrooms for 10th and 11th graders. White floor slabs with brick-red tiles, open corridors with railings on every floor, and blue glass sunshades along the roof edge. Seen from Ming-De Hall, the east end of the front building has a white gable reading \"仁愛樓 Ren-Ai Building\", with an exposed concrete staircase and a glass canopy in front of it. Between the two buildings is a brick courtyard with big trees.", "f": "The blog describes it as \"classrooms for first- and second-year students\"."}, "renaiFront": {"n": "Ren-Ai Building Front", "k": "Ren-Ai", "d": "The east end of the front Ren-Ai Building seen from the west side of Ming-De Hall: a white gable reading \"仁愛樓 Ren-Ai Building\" above pink tiles, with an exposed concrete staircase, brown perforated railings and a glass canopy on top. The yellow-brown brick wall on the right is Ming-De Hall.", "f": ""}, "yard3": {"n": "Ren-Ai Courtyard", "k": "Ren-Ai", "d": "The courtyard between the two Ren-Ai buildings. A ring of hedges circles under the big tree, and a green metal ring sculpture stands in the middle.", "f": ""}, "ziqing": {"n": "Ziqing Pavilion", "k": "Pavilion", "d": "An octagonal pavilion in front of the front Ren-Ai Building, right outside the English and Social Studies offices. Green glazed tiles, red columns, three round steps, and a red brick plaza all around. Students often sit here between classes to chat or review vocabulary.", "f": ""}, "bridge": {"n": "Ren-Ai Bridge", "k": "Ren-Ai", "d": "A concrete frame extending south from the back Ren-Ai Building, with open corridors on each floor and a blue skylight on top. At the south end is a white stair tower with three round windows in a column and a pink-railed balcony; beyond it is the front building.", "f": ""}, "pinkwing": {"n": "English & Social Studies Offices", "k": "Ren-Ai", "d": "A small pink-tiled building next to the front Ren-Ai Building, larger at the bottom and smaller on top: the English office is on the ground floor and the Social Studies office on the set-back second floor, with a steel pergola on the roof terrace. The door has a canopy and a few steps, facing Ziqing Pavilion and the brick plaza.", "f": ""}, "deadtree": {"n": "Old Tree Trunk", "k": "Ren-Ai", "d": "An old tree trunk on the brick plaza in front of the front Ren-Ai Building, standing in an oval stone planter, with a hollow in its trunk.", "f": ""}, "kgym": {"n": "K Hall", "k": "Sports", "d": "A separate four-story red brick building west of the library, some distance away from Ziqing Pavilion, the English and Social Studies offices and the front Ren-Ai Building. The first two floors fill the whole footprint and the third and fourth floors are set back. On the left is a deep overhanging porch with glass doors and wide steps, the third-floor terrace has a green skylight canopy, and a big tree stands on the north side.", "f": ""}, "library": {"n": "Library", "k": "Study", "d": "A white four-story building. The second and third floors are wrapped in wooden horizontal louvers, \"Library\" is written on the ground floor, and 圖書館 is on the top floor. The entrance faces the brick plaza, and corridors on the first, second and third floors connect its north side to Qin Xue Building.", "f": ""}, "qinxue": {"n": "Qin Xue Building", "k": "Classrooms", "d": "A three-story pink-tiled building with a row of round-arched windows on the top floor and a columned arcade on the ground floor. The library is to the south of its west end, linked by corridors on three floors; a white round building stands at the east end, and a large brick plaza lies in front.", "f": ""}, "food": {"n": "Food Court", "k": "School life", "d": "The east end of the Qin Xue arcade, with lunch box, noodle and drink shops and tables under the arcade. The moment the lunch bell rings, this is where the first line forms.", "f": "The blog describes the food court as outside restaurants and drink shops."}, "science": {"n": "Science Building", "k": "Classrooms", "d": "The pink building just left of the main gate. The east side facing the driveway has triangular window hoods, a third-floor pergola terrace and an arched entrance; the north side facing the brick plaza has vertical piers, a crenellated parapet, two white columns at the entrance and a \"Science Building\" sign. The white dome on the roof is the planetarium.", "f": "Physics, chemistry, biology and earth science labs are all here, and the fourth floor has an AI experience classroom."}, "science2": {"n": "Science Building North Entrance", "k": "Classrooms", "d": "The Science Building seen from the brick plaza in front of Qin Xue Building: vertical piers, round-arched windows on the top floor, two white columns under the entrance canopy, and 科學館 written down the wall. The library is on your right.", "f": ""}, "heron": {"n": "Malayan Night Heron", "k": "Campus resident", "d": "A bird often seen on campus. It is not afraid of people and walks slowly across the lawn, looking for earthworms. Stop, and it will stop and look at you too.", "f": "The blogger also met one by surprise while touring the campus. It is nicknamed \"the silly big bird\", but it is actually a very focused hunter."}};
 const PLACES = [
   {id:'gate', name:'大門', kind:'入口', spot:[425,634], look:[425,600], r:10, lab:[437,11.5,622],
    desc:'公園北路上的正門。左邊是刻著校名的石牆和伸縮門，中間一根石砌大柱直寫「國立臺南第二高級中學」，右邊是傳達室，屋頂的 LED 看板會輪播學校消息。走進去往北就是林蔭車道。',
@@ -2332,7 +2397,7 @@ const PLACES = [
    desc:'從紅樓穿堂一路往北穿出弘道樓的大道，直通操場。站在這裡，左手邊是弘道樓北翼的紅磚服務角，門口放著綠色垃圾桶和推車；斜前方遠遠的就是明德堂的柱廊正面。',
    fact:''},
   {id:'arts', name:'藝能大樓', kind:'教學大樓', spot:[606,150], look:[672,140], r:12, lab:[668,27,112],
-   desc:'運動場東側的藝能大樓。紅磚外牆每層一道白色腰帶，窗戶用白框分格；一樓前面有個小天台，從貨櫃屋旁的樓梯走上來；再上一段樓梯就是二樓演藝廳外的弧形平台，三根橘色大柱撐著上面；三、四樓是白框直條窗的紅磚量體，南端的玻璃樓梯間通往三、四樓，屋頂有兩座磚造樓梯塔，南端是一座圓柱形的玻璃樓梯間。',
+   desc:'運動場東側的藝能大樓。紅磚外牆每層一道白色腰帶，窗戶用白框分格；北半部三、四樓有一排凸出的混凝土窗框；南半部三、四樓是混凝土直肋加白格窗，整塊壓在二樓的大平台上，平台前緣的紅磚矮牆寫著「藝能館 Arts and Life」。一樓前面沿著跑道是擋土牆和小天台，南端有戶外樓梯直上二樓平台，旁邊是疊起來的玻璃樓梯間；屋頂有兩座灰白腰帶的磚造樓梯塔。',
    fact:'運動會時，各班在操場上排隊進場，背景就是這棟樓。'},
   {id:'field', name:'運動場', kind:'運動', spot:[550,220], look:[550,120], r:30, lab:[550,10,72],
    desc:'南北向的紅色跑道，中間是草地。朝會、運動會、體育課都在這裡。走到草地中央轉一圈看看四周。',
@@ -2412,8 +2477,8 @@ PLACES.forEach(p=>{ if(!p.dynamic){ p.sx=X(p.spot[0]); p.sz=Z(p.spot[1]); p.lx=X
 let heronLabel = null, labelsOn = true;
 let labelsBuilt=false;
 function makeAllLabels(){
-  PLACES.forEach(p=>{ if(p.lab) makeLabel(LANG==='en'?EN[p.id].n:p.name, X(p.lab[0]), p.lab[1], Z(p.lab[2]), LANG==='both'?EN[p.id].n:null); });
-  heronLabel = makeLabel(LANG==='en'?EN.heron.n:'黑冠麻鷺',0,0,0, LANG==='both'?EN.heron.n:null);
+  PLACES.forEach(p=>{ if(p.lab){ const l=makeLabel(LANG==='en'?EN[p.id].n:p.name, X(p.lab[0]), p.lab[1], Z(p.lab[2]), LANG==='both'?EN[p.id].n:null, catColor(p.id)); l.userData.pid=p.id; l.userData.cat=CAT_OF(p.id); } });
+  heronLabel = makeLabel(LANG==='en'?EN.heron.n:'黑冠麻鷺',0,0,0, LANG==='both'?EN.heron.n:null, catColor('heron')); heronLabel.userData.pid='heron'; heronLabel.userData.cat='extra';
   labels.forEach(l=>l.visible=labelsOn);
 }
 function rebuildLabels(){
@@ -2470,17 +2535,31 @@ function renderRooms(){
     rowBtn(r.fl,(LANG==='en'?'Room ':'')+r.name+(LANG==='en'?'':' 教室'),PN(pl)+(zn?' · '+zn:''),()=>goRoom(r)); });
   if(!listOl.children.length) listOl.innerHTML='<li class="none">'+(LANG==='en'?'No match':'找不到')+'</li>';
 }
+function firstSentence(t,en){ if(!t) return ''; const m = en ? t.split(/(?<=\.)\s/)[0] : t.split('。')[0]+'。'; return m.length>(en?110:48) ? m.slice(0,en?108:46)+'…' : m; }
+function renderChips(){
+  const el=$('chips'); el.hidden = listTab!=='places';
+  el.innerHTML = CATS.map(c=>{ const n = c.k==='all'?PLACES.length:PLACES.filter(p=>CAT_OF(p.id)===c.k).length;
+    const nm = LANG==='en'?c.en:LANG==='both'&&c.k!=='all'?c.zh:c.zh+(LANG==='both'?' All':'');
+    return `<button data-k="${c.k}" aria-pressed="${catSel===c.k}"><i style="background:${c.c}"></i>${nm}<b>${n}</b></button>`; }).join('');
+  el.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{ catSel=b.dataset.k; try{ localStorage.setItem('tnssh-cat',catSel); }catch(e){} renderList(); }));
+}
 function renderList(){
   $('searchBox').hidden = listTab==='places';
+  renderChips();
+  $('list').classList.toggle('wide', listTab==='places');
   if(listTab==='offices'||listTab==='rooms'){ (listTab==='rooms'?renderRooms:renderOffices)(); $('count').textContent = PLACES.filter(p=>visited[p.id]).length; return; }
   listOl.innerHTML = '';
+  const en = LANG==='en';
   PLACES.forEach((p,i)=>{
-    const li = document.createElement('li'); if(visited[p.id]) li.className='done';
-    const b = document.createElement('button');
-    const nm = LANG==='both' ? `${p.name}<small class="en">${EN[p.id].n}</small>` : PN(p);
-    b.innerHTML = `<span class="no">${String(i+1).padStart(2,'0')}</span><span>${nm}</span><span class="tag">${visited[p.id]?L().done:(LANG==='en'?EN[p.id].k:p.kind)}</span>`;
-    b.addEventListener('click',()=>{ hiOffice=null; hiRoom=null; clearRoomHighlight(); flyTo(p); });
-    li.appendChild(b); listOl.appendChild(li);
+    if(!catOn(CAT_OF(p.id))) return;
+    const li = document.createElement('li'); li.className='pc'+(visited[p.id]?' done':'');
+    const nm = en ? EN[p.id].n : p.name, sub = en ? '' : (EN[p.id]?EN[p.id].n:'');
+    const d = firstSentence(en?EN[p.id].d:p.desc, en);
+    const kind = en?EN[p.id].k:p.kind;
+    li.innerHTML = `<div class="pch"><i style="background:${catColor(p.id)}"></i><b>${nm}</b><span class="tag">${kind}</span></div>`+
+      (sub&&LANG==='both'?`<div class="pce">${sub}</div>`:'')+`<p>${d}</p><div class="pcf"><span>${visited[p.id]?(en?'✓ Visited':'✓ 已走訪'):String(i+1).padStart(2,'0')}</span><button class="go">${en?'Walk there ›':'走過去 ›'}</button></div>`;
+    li.querySelector('.go').addEventListener('click',()=>{ if(mapView) exitMap(); hiOffice=null; hiRoom=null; clearRoomHighlight(); flyTo(p); });
+    listOl.appendChild(li);
   });
   $('count').textContent = PLACES.filter(p=>visited[p.id]).length;
 }
@@ -2497,25 +2576,35 @@ addEventListener('keyup',e=>{ keys[e.code]=false; });
 addEventListener('blur',()=>{ for(const k in keys) keys[k]=false; });
 
 let yaw = 0, pitch = 0.42, dist = 24;
+let mapView = null, preMap = null;
+function enterMap(){ preMap={yaw,pitch}; mapView={x:X(420),z:Z(345),d:215}; yaw=0; document.body.classList.add('mapmode'); $('btnMap').setAttribute('aria-pressed','true'); }
+function exitMap(){ if(!mapView) return; mapView=null; if(preMap){ yaw=preMap.yaw; pitch=preMap.pitch; } document.body.classList.remove('mapmode'); $('btnMap').setAttribute('aria-pressed','false'); }
 let dragging = null;
 const cv = renderer.domElement;
 const pts = new Map(); let pinch0 = 0;
 cv.addEventListener('pointerdown',e=>{
   pts.set(e.pointerId,[e.clientX,e.clientY]);
   if(pts.size===2){ const a=[...pts.values()]; pinch0=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]); dragging=null; }
-  else { dragging = {id:e.pointerId,x:e.clientX,y:e.clientY}; }
+  else { dragging = {id:e.pointerId,x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY}; }
   cv.setPointerCapture(e.pointerId);
 });
 cv.addEventListener('pointermove',e=>{
   if(pts.has(e.pointerId)) pts.set(e.pointerId,[e.clientX,e.clientY]);
-  if(pts.size===2){ const a=[...pts.values()]; const d=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]); if(pinch0&&d) dist=Math.min(80,Math.max(7,dist*pinch0/d)); pinch0=d; return; }
+  if(pts.size===2){ const a=[...pts.values()]; const d=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]); if(pinch0&&d){ if(mapView) mapView.d=Math.min(330,Math.max(50,mapView.d*pinch0/d)); else dist=Math.min(80,Math.max(7,dist*pinch0/d)); } pinch0=d; return; }
   if(!dragging || dragging.id!==e.pointerId) return;
   const dx = e.clientX-dragging.x, dy = e.clientY-dragging.y;
   dragging.x=e.clientX; dragging.y=e.clientY;
+  if(mapView){ const k=mapView.d/innerHeight*1.15, cy=Math.cos(yaw), sy=Math.sin(yaw);
+    mapView.x=Math.min(X(760),Math.max(X(20),mapView.x+(-cy*dx-sy*dy)*k)); mapView.z=Math.min(Z(700),Math.max(Z(10),mapView.z+(sy*dx-cy*dy)*k)); return; }
   yaw -= dx*0.006; pitch = Math.min(1.3, Math.max(0.12, pitch + dy*0.004));
 });
+const pickRay=new T.Raycaster(), pickV=new T.Vector2();
+cv.addEventListener('pointerup',e=>{ if(!mapView||!dragging||dragging.id!==e.pointerId) return; if(Math.hypot(e.clientX-dragging.sx,e.clientY-dragging.sy)>6) return;
+  pickV.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1); pickRay.setFromCamera(pickV,camera);
+  const hit=pickRay.intersectObjects(labels.filter(l=>l.visible&&l.userData.pid&&l.userData.pid!=='heron'),false)[0];
+  if(hit){ const p=PLACES.find(q=>q.id===hit.object.userData.pid); exitMap(); hiOffice=null; hiRoom=null; clearRoomHighlight(); flyTo(p); } });
 ['pointerup','pointercancel'].forEach(t=>cv.addEventListener(t,e=>{ pts.delete(e.pointerId); if(pts.size<2) pinch0=0; if(dragging && dragging.id===e.pointerId) dragging=null; }));
-cv.addEventListener('wheel',e=>{ e.preventDefault(); dist = Math.min(80, Math.max(7, dist*(1+Math.sign(e.deltaY)*0.1))); },{passive:false});
+cv.addEventListener('wheel',e=>{ e.preventDefault(); if(mapView){ mapView.d=Math.min(330,Math.max(50,mapView.d*(1+Math.sign(e.deltaY)*0.1))); return; } dist = Math.min(80, Math.max(7, dist*(1+Math.sign(e.deltaY)*0.1))); },{passive:false});
 
 const isTouch = matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window;
 const joy = $('joy'), knob = $('knob');
@@ -2536,6 +2625,7 @@ function moveJoy(e){
 
 function setList(on){ $('list').hidden = !on; $('btnList').setAttribute('aria-pressed', on?'true':'false'); }
 $('btnList').addEventListener('click',()=>setList($('list').hidden));
+$('btnMap').addEventListener('click',()=>{ if(mapView) exitMap(); else enterMap(); });
 $('btnLabel').addEventListener('click',()=>{ labelsOn=!labelsOn; labels.forEach(l=>l.visible=labelsOn); $('btnLabel').setAttribute('aria-pressed',labelsOn?'true':'false'); });
 $('btnHelp').addEventListener('click',()=>{ $('intro').hidden=false; });
 $('go').addEventListener('click',()=>{ $('intro').hidden=true; initAudio(); soundOn=!!audioCtx; $('btnSound').setAttribute('aria-pressed',soundOn?'true':'false'); if(audioCtx&&audioCtx.resume) audioCtx.resume(); });
@@ -2546,7 +2636,12 @@ $('tabOffices').addEventListener('click',()=>setTab('offices'));
 $('tabRooms').addEventListener('click',()=>setTab('rooms'));
 $('q').addEventListener('input',()=>renderList());
 $('q').addEventListener('keydown',e=>e.stopPropagation());
-$('btnLang').addEventListener('click',()=>{ LANG = LANG==='both'?'en':LANG==='en'?'zh':'both'; try{ localStorage.setItem('tnssh-lang',LANG); }catch(e){} applyLang(); });
+function miniLabel(){ const en=LANG==='en'; $('btnMap').textContent=en?'Map view':LANG==='both'?'俯瞰地圖 Map':'俯瞰地圖';
+  $('mapHint').textContent=en?'Drag to pan, scroll or pinch to zoom, tap a label to walk there. Move or press Map view again to return.':'拖曳移動地圖、滾輪或兩指縮放；點名牌就走過去。走動或再按「俯瞰地圖」回到人物視角。';
+  if(typeof renderChips==='function'&&!$('list').hidden) renderList();
+  const b=$('btnMini'); if(!b) return; b.textContent = LANG==='en'?'Miniature':LANG==='both'?'模型感 Mini':'模型感'; b.setAttribute('aria-pressed',String(POLISH.on)); }
+$('btnMini').addEventListener('click',()=>{ POLISH.on=!POLISH.on; miniLabel(); });
+$('btnLang').addEventListener('click',()=>{ LANG = LANG==='both'?'en':LANG==='en'?'zh':'both'; try{ localStorage.setItem('tnssh-lang',LANG); }catch(e){} applyLang(); miniLabel(); });
 $('btnSound').addEventListener('click',()=>{ initAudio(); if(audioCtx&&audioCtx.resume) audioCtx.resume(); soundOn=!soundOn && !!audioCtx; $('btnSound').setAttribute('aria-pressed',soundOn?'true':'false'); });
 
 /* ---------- fly to ---------- */
@@ -2842,7 +2937,13 @@ function step(){
   ray.set(camTarget, camDir); ray.far = eDist;
   const hits = ray.intersectObjects(occluders, false);
   const cd = hits.length ? Math.max(2.5, hits[0].distance-0.8) : eDist;
-  if(roomView && !fly){
+  if(mapView){
+    if(mag>0.1){ exitMap(); }
+    else { viewT.lerp(rvTmp.set(mapView.x,0,mapView.z), Math.min(1,dt*4)); const pv=0.98, c3=Math.cos(pv);
+      camDir.set(Math.sin(yaw)*c3, Math.sin(pv), Math.cos(yaw)*c3); camSmooth.lerp(camDir.multiplyScalar(mapView.d), Math.min(1,dt*3)); }
+  }
+  if(mapView){ }
+  else if(roomView && !fly){
     if(!roomView.init){ yaw=Math.atan2(player.position.x-roomView.x, player.position.z-roomView.z); pitch=Math.max(pitch,0.55); roomView.init=true; }
     viewT.lerp(rvTmp.set(roomView.x,roomView.y,roomView.z), Math.min(1,dt*2.5));
     const pv=Math.max(pitch,0.3), c3=Math.cos(pv);
@@ -2857,14 +2958,354 @@ function step(){
   sun.position.set(player.position.x-150, 120, player.position.z+90);
   skyDome.position.copy(camera.position); stars.position.copy(camera.position);
   if((timeTick+=dt)>1){ timeTick=0; applyTime(curHour()); }
-  if(window.__sunOff){ const o=window.__sunOff; sun.position.set(player.position.x+o[0], o[1], player.position.z+o[2]); moon.position.set(camera.position.x-o[0]*3.5, Math.max(120,400-o[1]), camera.position.z-260); }
-  sun.target.position.set(player.position.x,0,player.position.z); sun.target.updateMatrixWorld();
-  for(const l of labels){ const d=camera.position.distanceTo(l.position); l.visible = labelsOn && d>30 && !roomView; l.material.opacity = Math.min(1,(d-30)/16); }
-  renderer.render(scene, camera);
+  if(window.__sunOff){ const o=window.__sunOff, sp0=mapView?viewT:player.position; sun.position.set(sp0.x+o[0], o[1], sp0.z+o[2]); moon.position.set(camera.position.x-o[0]*3.5, Math.max(120,400-o[1]), camera.position.z-260); }
+  { const sp0=mapView?viewT:player.position; sun.target.position.set(sp0.x,0,sp0.z); } sun.target.updateMatrixWorld();
+  for(const l of labels){ const d=camera.position.distanceTo(l.position); const ok=!l.userData.cat||catOn(l.userData.cat);
+    if(mapView){ l.visible=labelsOn&&ok&&(mapView.d<120||catSel!=='all'||!MINOR.has(l.userData.pid)); l.material.opacity=1; if(l.userData.base) l.scale.copy(l.userData.base).multiplyScalar(Math.min(1.35,Math.max(0.75,mapView.d/240))); }
+    else { l.visible = labelsOn && ok && d>30 && !roomView; l.material.opacity = Math.min(1,(d-30)/16); if(l.userData.base) l.scale.copy(l.userData.base); } }
+  POLISH.render();
   drawMini();
   requestAnimationFrame(step);
 }
 addEventListener('resize',()=>{ camera.aspect=innerWidth/innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth,innerHeight); });
+
+/* ===================== 精緻化：微縮模型感、建築細節、環境小物、光影 ===================== */
+const POLISH = (function(){
+  let seed = 1204;
+  const rnd = ()=>{ seed=seed+0x6D2B79F5|0; let t=Math.imul(seed^seed>>>15,1|seed); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; };
+  const lin = h => new T.Color(h).convertSRGBToLinear();
+  const V3 = T.Vector3, dummy = new T.Object3D(), tmpM = new T.Matrix4(), tmpM2 = new T.Matrix4();
+  const aniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+  function mkTex(w,h,draw){ const c=document.createElement('canvas'); c.width=w; c.height=h; draw(c.getContext('2d'),w,h);
+    const t=new T.CanvasTexture(c); t.wrapS=t.wrapT=T.RepeatWrapping; t.anisotropy=aniso; return t; }
+  function wrapBlob(g,w,h,x,y,r,c0){ for(const dx of [-w,0,w]) for(const dy of [-h,0,h]){ const X0=x+dx, Y0=y+dy; if(X0+r<0||X0-r>w||Y0+r<0||Y0-r>h) continue;
+    const gr=g.createRadialGradient(X0,Y0,0,X0,Y0,r); gr.addColorStop(0,c0); gr.addColorStop(1,'rgba(0,0,0,0)'); g.fillStyle=gr; g.fillRect(X0-r,Y0-r,2*r,2*r); } }
+
+  scene.updateMatrixWorld(true);
+  const dyn = new Set(); [player, ...students.map(s=>s.mesh)].forEach(r=>r && r.traverse(o=>dyn.add(o)));
+
+  /* ---------- 1. 地面材質：草地斑駁、操場割草紋、鋪面磚縫 ---------- */
+  const grassDraw = (stripes)=>(g,w,h)=>{
+    g.fillStyle='#e2e2e2'; g.fillRect(0,0,w,h);
+    if(stripes){ for(let x=0;x<w;x+=w/2){ g.fillStyle=(x===0)?'rgba(255,255,240,0.22)':'rgba(120,130,100,0.14)'; g.fillRect(x,0,w/2,h); } }
+    for(let i=0;i<60;i++) wrapBlob(g,w,h,rnd()*w,rnd()*h,10+rnd()*30, rnd()<0.5?'rgba(255,255,225,0.13)':'rgba(120,135,95,0.10)');
+    for(let i=0;i<3200;i++){ const x=rnd()*w, y=rnd()*h, v=170+rnd()*85|0; g.strokeStyle=`rgba(${v-10},${Math.min(255,v+10)},${v-35},0.55)`; g.lineWidth=1;
+      g.beginPath(); g.moveTo(x,y); g.lineTo(x+(rnd()-0.5)*2.2,y-1.5-rnd()*3); g.stroke(); }
+  };
+  const grassT = mkTex(256,256,grassDraw(false)), fieldT = mkTex(256,256,grassDraw(true));
+  const paveT = mkTex(256,256,(g,w,h)=>{
+    g.fillStyle='#d2d2d2'; g.fillRect(0,0,w,h);
+    const n=8, s=w/n;
+    for(let i=0;i<n;i++) for(let j=0;j<n;j++){ const v=232+rnd()*22|0; g.fillStyle=`rgb(${v},${v-1},${v-4})`; g.fillRect(i*s+1,j*s+1,s-2,s-2);
+      for(let k=0;k<6;k++){ g.fillStyle=`rgba(0,0,0,${0.025+rnd()*0.03})`; g.fillRect(i*s+1+rnd()*(s-4),j*s+1+rnd()*(s-4),1+rnd()*3,1+rnd()*3); } }
+    for(let i=0;i<14;i++) wrapBlob(g,w,h,rnd()*w,rnd()*h,20+rnd()*40,'rgba(90,80,60,0.06)');
+  });
+  const LAWN=new Set([0x7fa36a,0x7f9f66,0x6f9a5c,0x5f9a78]), PAVE=new Set([0xdcd6ca,0xc5bcad,0xd9d1c2,0xbdb6aa,0xcbbca6]), FIELD=0x7a9a52;
+  const flat=[], flatType=new Map();
+  scene.traverse(o=>{
+    if(!o.isMesh || Array.isArray(o.material) || !o.material.color || dyn.has(o)) return;
+    const ty=o.geometry.type; if(!/^(Plane|Shape)(Buffer)?Geometry$/.test(ty)) return;
+    if(!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+    const bb=o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld); if(bb.max.y-bb.min.y>0.05) return;
+    const hex=o.material.color.getHex();
+    const kind = LAWN.has(hex)?'lawn' : hex===FIELD?'field' : PAVE.has(hex)?'pave' : 'other';
+    flat.push(o); flatType.set(o,kind);
+    if(kind==='other' || o.material.map) return;
+    const base = kind==='pave'?paveT:kind==='field'?fieldT:grassT, tile = kind==='pave'?6:kind==='field'?12:14;
+    const t=base.clone(); t.needsUpdate=true;
+    if(/^Plane/.test(ty)){ const p=o.geometry.parameters; t.repeat.set(p.width/tile, p.height/tile); } else t.repeat.set(1/tile,1/tile);
+    o.material.map=t; o.material.color.multiplyScalar(kind==='pave'?0.97:1.12); o.material.needsUpdate=true;
+  });
+
+  /* ---------- 射線加速：10 m 格子 ---------- */
+  const BK=10, gi=v=>Math.floor(v/BK), buckets=new Map(), key=(i,j)=>i*4099+j;
+  const GX0=gi(X(20)), GX1=gi(X(760)), GZ0=gi(Z(20)), GZ1=gi(Z(650));
+  const solids=[];
+  scene.traverse(o=>{ if(!o.isMesh || o.isInstancedMesh || dyn.has(o) || o===skyDome || (o.userData&&o.userData.keepColor)) return;
+    const ms=Array.isArray(o.material)?o.material:[o.material]; if(ms.every(m=>m.transparent&&m.opacity<0.4)) return;
+    if(!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+    const bb=o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld);
+    const i0=Math.max(GX0,gi(bb.min.x)), i1=Math.min(GX1,gi(bb.max.x)), j0=Math.max(GZ0,gi(bb.min.z)), j1=Math.min(GZ1,gi(bb.max.z));
+    if(i0>i1||j0>j1) return;
+    solids.push(o);
+    for(let i=i0;i<=i1;i++) for(let j=j0;j<=j1;j++){ const k=key(i,j); let a=buckets.get(k); if(!a) buckets.set(k,a=[]); a.push(o); } });
+  const ray=new T.Raycaster(); ray.camera=camera;
+  const leafSet=new Set([...leafMs, trunkM]);
+  const isLeaf=o=>!Array.isArray(o.material)&&leafSet.has(o.material);
+  function cast(ox,oy,oz,dx,dy,dz,far,ex,ez){
+    const set=new Set(buckets.get(key(gi(ox),gi(oz)))||[]); if(ex!==undefined) (buckets.get(key(gi(ex),gi(ez)))||[]).forEach(o=>set.add(o));
+    ray.set(new V3(ox,oy,oz),new V3(dx,dy,dz)); ray.far=far; return ray.intersectObjects([...set],false); }
+  function groundAt(x,z){ const hs=cast(x,40,z,0,-1,0,60); for(const h of hs){ if(isLeaf(h.object)) continue; return {hit:h, kind:flatType.get(h.object)||'solid', y:h.point.y}; } return null; }
+
+  const colHit=(x,z,m)=>colliders.some(c=>x>c.minX-m&&x<c.maxX+m&&z>c.minZ-m&&z<c.maxZ+m);
+  const bigCols=()=>colliders.filter(c=>(c.maxX-c.minX)>=4&&(c.maxZ-c.minZ)>=4);
+  const spots=PLACES.filter(p=>p.spot).map(p=>[X(p.spot[0]),Z(p.spot[1])]);
+  const nearSpot=(x,z,r)=>spots.some(s=>Math.hypot(s[0]-x,s[1]-z)<r);
+  const inSunk=(x,z)=>x>X(SUNK.x1)-1&&x<X(SUNK.x2)+1&&z>Z(SUNK.y1)-1&&z<Z(SUNK.y2)+1;
+
+  /* ---------- 2. 建築：牆角陰影（接觸陰影）、屋頂設備、外掛冷氣、落水管 ---------- */
+  const blds=[];
+  occluders.forEach(o=>{ if(!o.isMesh) return; o.updateMatrixWorld();
+    if(!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+    const bb=o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld);
+    const q=new T.Quaternion(); o.getWorldQuaternion(q); const e=new T.Euler().setFromQuaternion(q,'YXZ');
+    const rotOk=Math.abs(e.x)<0.01&&Math.abs(e.z)<0.01&&Math.abs(((e.y%(Math.PI/2))+Math.PI/2)%(Math.PI/2))<0.02;
+    const w=bb.max.x-bb.min.x, d=bb.max.z-bb.min.z, h=bb.max.y-bb.min.y;
+    if(!rotOk || w<2 || d<2 || h<2) return;
+    blds.push({o,bb,w,d,h,ground:bb.min.y<0.6&&bb.min.y>-SUNK.depth-0.6});
+  });
+  // 接觸陰影：建築外圍一圈由深到淺的柔和暗帶（全部合成一個網格）
+  (function(){
+    const pos=[], al=[], idx=[]; const A0=0.42;
+    function ring(x0,z0,x1,z1,y,M){ const b=pos.length/3;
+      const P=[[x0,z0],[x1,z0],[x1,z1],[x0,z1]], Q=[[x0-M,z0-M],[x1+M,z0-M],[x1+M,z1+M],[x0-M,z1+M]];
+      P.forEach(p=>{pos.push(p[0],y,p[1]); al.push(A0);}); Q.forEach(p=>{pos.push(p[0],y,p[1]); al.push(0);});
+      for(let k=0;k<4;k++){ const n=(k+1)%4; idx.push(b+k,b+4+k,b+4+n, b+k,b+4+n,b+n); } }
+    blds.filter(b=>b.ground).forEach(b=>ring(b.bb.min.x,b.bb.min.z,b.bb.max.x,b.bb.max.z,b.bb.min.y+0.09,2.6));
+    TREES.forEach(t=>{ const r=Math.max(0.6,t.s*0.9); ring(t.x-r*0.3,t.z-r*0.3,t.x+r*0.3,t.z+r*0.3,0.09,1.1*r+0.6); });
+    const g=new T.BufferGeometry(); g.setAttribute('position',new T.Float32BufferAttribute(pos,3)); g.setAttribute('aA',new T.Float32BufferAttribute(al,1)); g.setIndex(idx);
+    const m=new T.ShaderMaterial({transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,
+      vertexShader:'attribute float aA; varying float vA; void main(){ vA=aA; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
+      fragmentShader:'varying float vA; void main(){ float t=vA/0.42; float a=0.42*t*t*(3.0-2.0*t); gl_FragColor=vec4(0.08,0.05,0.03,a); }'});
+    const mesh=new T.Mesh(g,m); mesh.userData.keepColor=true; mesh.renderOrder=1; scene.add(mesh);
+  })();
+
+  // 屋頂設備：冷氣室外機、水塔（只放在平屋頂上）
+  const roofAC=[], tanks=[], wallAC=[], pipes=[];
+  // 太陽能板：照空拍圖，仁愛樓前後棟、勤學樓、弘道樓屋頂鋪滿
+  const SOLAR=[[76,282,166,312],[140,344,262,386],[240,430,372,452],[475,430,698,455],[475,515,698,545],[475,430,510,545],[670,455,698,515]].map(a=>R(a[0],a[1],a[2],a[3]));
+  const inSolar=(x,z)=>SOLAR.some(q=>Math.abs(x-q.x)<q.w/2&&Math.abs(z-q.z)<q.d/2);
+  const panels=[];
+  SOLAR.forEach(q=>{ for(let z=q.z-q.d/2+1.4; z<q.z+q.d/2-1.2; z+=2.3) for(let x=q.x-q.w/2+1.4; x<q.x+q.w/2-1.2; x+=1.9){
+      const hs=cast(x,60,z,0,-1,0,80); if(!hs.length) continue; const h=hs[0]; if(!h.face||h.point.y<5||isLeaf(h.object)) continue;
+      const nrm=h.face.normal.clone().transformDirection(h.object.matrixWorld); if(nrm.y<0.9) continue;
+      const near=[[0.9,0],[-0.9,0],[0,1.1],[0,-1.1]].every(([dx,dz])=>{ const k=cast(x+dx,60,z+dz,0,-1,0,80)[0]; return k&&Math.abs(k.point.y-h.point.y)<0.05; });
+      if(near) panels.push([x,h.point.y,z]); } });
+  if(panels.length){ const pt=mkTex(64,32,(g,w,h)=>{ g.fillStyle='#1d2c45'; g.fillRect(0,0,w,h); g.strokeStyle='#5b6f8e'; g.lineWidth=1; for(let x=0;x<=w;x+=8){ g.beginPath(); g.moveTo(x+0.5,0); g.lineTo(x+0.5,h); g.stroke(); } for(let y=0;y<=h;y+=8){ g.beginPath(); g.moveTo(0,y+0.5); g.lineTo(w,y+0.5); g.stroke(); } g.strokeStyle='#c9ced6'; g.lineWidth=2; g.strokeRect(1,1,w-2,h-2); });
+    const pm=[mat(0xa9adb2),mat(0xa9adb2),new T.MeshStandardMaterial({map:pt,roughness:0.35,metalness:0.3}),mat(0x8d9196),mat(0xa9adb2),mat(0xa9adb2)];
+    const pg2=new T.BoxGeometry(1.75,0.06,2.0); pg2.rotateX(-0.2); pg2.translate(0,0.5,0);
+    const im=new T.InstancedMesh(pg2,pm,panels.length); panels.forEach((v,i)=>{ dummy.position.set(v[0],v[1],v[2]); dummy.rotation.set(0,0,0); dummy.scale.set(1,1,1); dummy.updateMatrix(); im.setMatrixAt(i,dummy.matrix); });
+    im.castShadow=true; im.receiveShadow=true; scene.add(im);
+    const lg=new T.BoxGeometry(0.08,0.5,0.08); lg.translate(0,0.25,0.75); const im2=new T.InstancedMesh(lg,mat(0x8d9196),panels.length);
+    panels.forEach((v,i)=>{ dummy.position.set(v[0],v[1],v[2]); dummy.updateMatrix(); im2.setMatrixAt(i,dummy.matrix); }); scene.add(im2); }
+  blds.filter(b=>b.ground&&b.h>=6&&b.w*b.d>=70).forEach(b=>{
+    const n=Math.min(5, 1+Math.floor(b.w*b.d/260));
+    for(let k=0;k<n*3 && (roofAC.length+tanks.length)<400; k++){
+      const x=b.bb.min.x+2+rnd()*(b.w-4), z=b.bb.min.z+2+rnd()*(b.d-4);
+      const hs=cast(x,b.bb.max.y+30,z,0,-1,0,40); if(!hs.length) continue; const h=hs[0];
+      if(!h.face || h.point.y<b.bb.max.y-0.3 || h.point.y>b.bb.max.y+1.0 || isLeaf(h.object) || inSolar(x,z)) continue;
+      const nrm=h.face.normal.clone().transformDirection(h.object.matrixWorld); if(nrm.y<0.9) continue;
+      const kind = rnd()<0.28 ? 'tank' : 'ac';
+      if(kind==='tank') tanks.push([x,h.point.y,z]); else roofAC.push([x,h.point.y,z,Math.floor(rnd()*4)*Math.PI/2]);
+      if(rnd()<0.6) k+=2;
+    } });
+  // 外牆冷氣與落水管：從外面往牆打射線，確定是實牆（不是走廊、騎樓）才掛
+  const FACES=[[1,0],[-1,0],[0,1],[0,-1]];
+  blds.filter(b=>b.ground&&b.h>=7).forEach(b=>{
+    const floors=Math.max(1,Math.round(b.h/4)), fh=b.h/floors;
+    FACES.forEach(([nx,nz])=>{
+      const len = nx? b.d : b.w; if(len<6) return;
+      const fx = nx>0?b.bb.max.x:nx<0?b.bb.min.x:0, fz = nz>0?b.bb.max.z:nz<0?b.bb.min.z:0;
+      for(let s=2.5; s<len-1.5; s+=5){
+        for(let f=0; f<floors; f++){
+          if(rnd()>0.24) continue;
+          const y=b.bb.min.y+f*fh+0.75; const x = nx? fx : b.bb.min.x+s, z = nz? fz : b.bb.min.z+s;
+          const hs=cast(x+nx*3,y,z+nz*3,-nx,0,-nz,3.6,x,z); if(!hs.length) continue;
+          if(hs[0].object!==b.o || Math.abs(hs[0].distance-3)>0.15) continue;
+          wallAC.push([x+nx*0.17,y,z+nz*0.17,Math.atan2(nx,nz)]);
+        }
+      }
+      // 落水管：每面靠兩端
+      [0.9,len-0.9].forEach(s=>{ if(rnd()<0.45) return; const x = nx? fx : b.bb.min.x+s, z = nz? fz : b.bb.min.z+s;
+        const hs=cast(x+nx*3,b.bb.min.y+b.h*0.5,z+nz*3,-nx,0,-nz,3.6,x,z);
+        if(hs.length && hs[0].object===b.o && Math.abs(hs[0].distance-3)<0.15) pipes.push([x+nx*0.12,b.bb.min.y,z+nz*0.12,b.h]); });
+    });
+  });
+  const grilleT=mkTex(64,48,(g,w,h)=>{ g.fillStyle='#ecebe5'; g.fillRect(0,0,w,h); g.fillStyle='#b9b8b0'; g.fillRect(2,2,w-4,h-4); g.fillStyle='#ecebe5'; g.fillRect(4,4,w-8,h-8);
+    g.strokeStyle='#5d5f60'; g.lineWidth=2; g.beginPath(); g.arc(w*0.4,h/2,h*0.36,0,Math.PI*2); g.stroke(); for(let r=4;r<h*0.36;r+=4){ g.beginPath(); g.arc(w*0.4,h/2,r,0,Math.PI*2); g.stroke(); }
+    g.fillStyle='#8c8d8a'; for(let y=8;y<h-8;y+=4) g.fillRect(w*0.78,y,w*0.14,2); });
+  const fanT=mkTex(64,64,(g,w,h)=>{ g.fillStyle='#d9d8d2'; g.fillRect(0,0,w,h); g.strokeStyle='#4b4d4f'; g.lineWidth=2; for(let r=6;r<28;r+=4){ g.beginPath(); g.arc(32,32,r,0,Math.PI*2); g.stroke(); } g.fillStyle='#4b4d4f'; g.fillRect(30,4,4,56); g.fillRect(4,30,56,4); });
+  const acBody=mat(0xe9e7e0,{roughness:0.6}), acFront=new T.MeshStandardMaterial({map:grilleT,roughness:0.6}), acTop=new T.MeshStandardMaterial({map:fanT,roughness:0.6});
+  function inst(geo,mats,list,setter,shadow=true){ if(!list.length) return null; const im=new T.InstancedMesh(geo,mats,list.length);
+    list.forEach((v,i)=>{ setter(v); dummy.updateMatrix(); im.setMatrixAt(i,dummy.matrix); }); im.castShadow=shadow; im.receiveShadow=true; scene.add(im); return im; }
+  dummy.scale.set(1,1,1); dummy.rotation.set(0,0,0);
+  inst(new T.BoxGeometry(0.86,0.58,0.34),[acBody,acBody,acBody,acBody,acFront,acBody],wallAC,v=>{ dummy.position.set(v[0],v[1],v[2]); dummy.rotation.set(0,v[3],0); });
+  const rAC=new T.BoxGeometry(1.5,1.0,0.8); rAC.translate(0,0.55,0);
+  inst(rAC,[acBody,acBody,acTop,acBody,acFront,acBody],roofAC,v=>{ dummy.position.set(v[0],v[1],v[2]); dummy.rotation.set(0,v[3],0); });
+  const tg=new T.CylinderGeometry(0.9,0.9,1.7,16); tg.translate(0,1.55,0);
+  inst(tg,mat(0xc9ccce,{metalness:0.45,roughness:0.35}),tanks,v=>{ dummy.position.set(v[0],v[1],v[2]); dummy.rotation.set(0,0,0); });
+  const stand=new T.BoxGeometry(1.6,0.7,1.6); stand.translate(0,0.35,0);
+  inst(stand,mat(0x7d7f80,{metalness:0.3}),tanks,v=>{ dummy.position.set(v[0],v[1],v[2]); });
+  const pg=new T.CylinderGeometry(0.09,0.09,1,6); pg.translate(0,0.5,0);
+  inst(pg,mat(0x8f918f,{roughness:0.5}),pipes,v=>{ dummy.position.set(v[0],v[1],v[2]); dummy.rotation.set(0,0,0); dummy.scale.set(1,v[3],1); },false);
+  dummy.scale.set(1,1,1);
+
+  /* ---------- 3. 環境小物：路燈、長椅、花台灌木、花叢、草叢 ---------- */
+  const cells=[]; const STEP=2.5;
+  for(let x=X(46); x<X(728); x+=STEP) for(let z=Z(46); z<Z(624); z+=STEP){
+    const jx=x+(rnd()-0.5)*1.2, jz=z+(rnd()-0.5)*1.2;
+    if(!inPoly(jx,jz) || inSunk(jx,jz)) continue;
+    const g=groundAt(jx,jz); if(!g) continue;
+    cells.push({x:jx,z:jz,kind:g.kind,y:g.y});
+  }
+  const cellMap=new Map(); const ck=(x,z)=>Math.round(x/STEP)+'_'+Math.round(z/STEP);
+  cells.forEach(c=>cellMap.set(ck(c.x,c.z),c));
+  const near=(c,kind,r)=>{ for(let dx=-r;dx<=r;dx+=STEP) for(let dz=-r;dz<=r;dz+=STEP){ const n=cellMap.get(ck(c.x+dx,c.z+dz)); if(n&&n.kind===kind) return n; } return null; };
+  const placed=[]; const far=(x,z,r)=>placed.every(p=>Math.hypot(p[0]-x,p[1]-z)>r);
+  const BC=bigCols();
+  const distBld=(x,z)=>{ let best=1e9,bc=null; BC.forEach(c=>{ const dx=Math.max(c.minX-x,0,x-c.maxX), dz=Math.max(c.minZ-z,0,z-c.maxZ); const d=Math.hypot(dx,dz); if(d<best){best=d;bc=c;} }); return [best,bc]; };
+  const shuffled=cells.slice().sort(()=>rnd()-0.5);
+
+  // 路燈：沿著草地邊的步道
+  const lamps=[];
+  shuffled.forEach(c=>{ if(lamps.length>=46 || c.kind!=='pave') return; if(!near(c,'lawn',STEP)&&!near(c,'field',STEP*2)) return;
+    if(colHit(c.x,c.z,1.2) || nearSpot(c.x,c.z,4) || !far(c.x,c.z,4) || lamps.some(l=>Math.hypot(l[0]-c.x,l[1]-c.z)<17)) return;
+    lamps.push([c.x,c.z,c.y]); placed.push([c.x,c.z]); addCollider(c.x,c.z,0.35,0.35); });
+  const poleG=new T.CylinderGeometry(0.07,0.1,4.2,8); poleG.translate(0,2.1,0);
+  inst(poleG,mat(0x3a4640,{roughness:0.5,metalness:0.3}),lamps,v=>{ dummy.position.set(v[0],v[2],v[1]); dummy.rotation.set(0,0,0); });
+  const headG=new T.CylinderGeometry(0.34,0.22,0.5,8); headG.translate(0,4.45,0);
+  inst(headG,new T.MeshStandardMaterial({color:0xfff3dc,emissive:0xffd9a0,emissiveIntensity:0.35,roughness:0.4}),lamps,v=>{ dummy.position.set(v[0],v[2],v[1]); });
+  const capG=new T.ConeGeometry(0.48,0.32,8); capG.translate(0,4.86,0);
+  inst(capG,mat(0x3a4640,{roughness:0.5,metalness:0.3}),lamps,v=>{ dummy.position.set(v[0],v[2],v[1]); });
+
+  // 長椅：步道上、面向草地或樹
+  const benches=[];
+  shuffled.forEach(c=>{ if(benches.length>=44 || c.kind!=='pave') return;
+    const lw=near(c,'lawn',STEP); const tr=TREES.find(t=>Math.hypot(t.x-c.x,t.z-c.z)<4.5);
+    if(!lw && !tr) return;
+    const tx=lw?lw.x:tr.x, tz=lw?lw.z:tr.z; let a=Math.atan2(tx-c.x,tz-c.z); a=Math.round(a/(Math.PI/2))*(Math.PI/2);
+    const hw=Math.abs(Math.sin(a))>0.5?[0.45,1.0]:[1.0,0.45];
+    if(colHit(c.x,c.z,1.3) || nearSpot(c.x,c.z,5) || !far(c.x,c.z,3.5) || benches.some(b=>Math.hypot(b[0]-c.x,b[1]-c.z)<11)) return;
+    benches.push([c.x,c.z,c.y,a]); placed.push([c.x,c.z]); addCollider(c.x,c.z,hw[0]*2,hw[1]*2); });
+  const wood=mat(0xa0714a,{roughness:0.8}), iron=mat(0x2f3433,{roughness:0.5,metalness:0.4});
+  function benchPart(geo,m,ox,oy,oz,rx){ const im=new T.InstancedMesh(geo,m,benches.length); const off=new T.Matrix4().compose(new V3(ox,oy,oz),new T.Quaternion().setFromEuler(new T.Euler(rx||0,0,0)),new V3(1,1,1));
+    benches.forEach((b,i)=>{ dummy.position.set(b[0],b[2],b[1]); dummy.rotation.set(0,b[3],0); dummy.scale.set(1,1,1); dummy.updateMatrix(); tmpM.multiplyMatrices(dummy.matrix,off); im.setMatrixAt(i,tmpM); });
+    im.castShadow=true; im.receiveShadow=true; scene.add(im); }
+  if(benches.length){
+    [-0.16,0,0.16].forEach(dz=>benchPart(new T.BoxGeometry(1.9,0.06,0.13),wood,0,0.46,dz));
+    [0.62,0.8].forEach(dy=>benchPart(new T.BoxGeometry(1.9,0.12,0.05),wood,0,dy,-0.27,-0.12));
+    [-0.8,0.8].forEach(dx=>{ benchPart(new T.BoxGeometry(0.07,0.46,0.5),iron,dx,0.23,0); benchPart(new T.BoxGeometry(0.07,0.5,0.06),iron,dx,0.66,-0.27,-0.12); });
+  }
+
+  // 花台灌木：沿著建築前的鋪面
+  const planters=[];
+  shuffled.forEach(c=>{ if(planters.length>=70 || c.kind!=='pave') return;
+    const [d,bc]=distBld(c.x,c.z); if(d<1.4||d>2.4||!bc) return;
+    const others=BC.filter(k=>k!==bc).some(k=>Math.max(k.minX-c.x,0,c.x-k.maxX)<5.5&&Math.max(k.minZ-c.z,0,c.z-k.maxZ)<5.5); if(others) return;
+    if(nearSpot(c.x,c.z,6) || !far(c.x,c.z,3) || planters.some(p=>Math.hypot(p[0]-c.x,p[1]-c.z)<7.5)) return;
+    const along = (c.x>bc.minX-0.1 && c.x<bc.maxX+0.1) ? 0 : Math.PI/2;
+    const hw = along===0 ? [1.1,0.45] : [0.45,1.1];
+    if(colHit(c.x,c.z,0.2) || colliders.some(k=>c.x+hw[0]>k.minX&&c.x-hw[0]<k.maxX&&c.z+hw[1]>k.minZ&&c.z-hw[1]<k.maxZ)) return;
+    planters.push([c.x,c.z,c.y,along]); placed.push([c.x,c.z]); addCollider(c.x,c.z,hw[0]*2,hw[1]*2); });
+  const potG=new T.BoxGeometry(2.2,0.55,0.9); potG.translate(0,0.275,0);
+  inst(potG,mat(0xcfc8bc,{roughness:0.95}),planters,v=>{ dummy.position.set(v[0],v[2],v[1]); dummy.rotation.set(0,v[3],0); });
+  const bushes=[]; const GREENS=[0x4f7a44,0x5d8a4c,0x45703e,0x6a9452];
+  planters.forEach(p=>{ for(let k=0;k<3;k++){ const t=(k-1)*0.62; bushes.push([p[0]+Math.cos(p[3])*t, p[2]+0.72+rnd()*0.12, p[1]-Math.sin(p[3])*t, 0.42+rnd()*0.16, GREENS[(rnd()*4)|0]]); } });
+  // 草地邊緣的小灌木叢
+  shuffled.forEach(c=>{ if(bushes.length>=320 || c.kind!=='lawn') return; if(!near(c,'pave',STEP)) return; if(rnd()>0.16 || colHit(c.x,c.z,0.9) || nearSpot(c.x,c.z,5)) return;
+    const n=2+(rnd()*3|0); for(let k=0;k<n;k++) bushes.push([c.x+(rnd()-0.5)*1.4, c.y+0.25, c.z+(rnd()-0.5)*1.4, 0.4+rnd()*0.35, GREENS[(rnd()*4)|0]]); });
+  if(bushes.length){ const im=new T.InstancedMesh(new T.IcosahedronGeometry(1,1),mat(0xffffff,{roughness:0.9}),bushes.length);
+    bushes.forEach((b,i)=>{ dummy.position.set(b[0],b[1],b[2]); dummy.rotation.set(rnd(),rnd()*6,0); dummy.scale.set(b[3]*1.15,b[3]*0.85,b[3]*1.1); dummy.updateMatrix(); im.setMatrixAt(i,dummy.matrix); im.setColorAt(i,lin(b[4])); });
+    im.castShadow=true; im.receiveShadow=true; im.userData.keepColor=true; scene.add(im); }
+  // 花叢與草叢
+  const flowers=[], tufts=[]; const FC=[0xf2a7b8,0xf5d36a,0xfaf6ee,0xe06a5a,0xc99be0,0xf59a5c];
+  cells.forEach(c=>{ if(c.kind!=='lawn') return; const edge=near(c,'pave',STEP);
+    if(edge && rnd()<0.22 && !colHit(c.x,c.z,0.6)){ const col=FC[(rnd()*FC.length)|0]; const n=5+(rnd()*6|0); for(let k=0;k<n;k++) flowers.push([c.x+(rnd()-0.5)*1.6,c.y+0.18+rnd()*0.08,c.z+(rnd()-0.5)*1.6,col]); }
+    const nt = rnd()<0.55 ? 1+(rnd()*2|0) : 0; for(let k=0;k<nt && tufts.length<3600;k++) tufts.push([c.x+(rnd()-0.5)*STEP,c.y,c.z+(rnd()-0.5)*STEP,0.7+rnd()*0.7,GREENS[(rnd()*4)|0]]); });
+  if(flowers.length){ const im=new T.InstancedMesh(new T.IcosahedronGeometry(0.11,0),mat(0xffffff,{roughness:0.7}),flowers.length);
+    flowers.forEach((f,i)=>{ dummy.position.set(f[0],f[1],f[2]); dummy.rotation.set(0,0,0); dummy.scale.set(1,0.7,1); dummy.updateMatrix(); im.setMatrixAt(i,dummy.matrix); im.setColorAt(i,lin(f[3])); });
+    im.userData.keepColor=true; im.receiveShadow=true; scene.add(im); }
+  if(tufts.length){ const tg2=new T.ConeGeometry(0.1,0.34,4); tg2.translate(0,0.17,0); const im=new T.InstancedMesh(tg2,mat(0xffffff,{roughness:0.95}),tufts.length);
+    tufts.forEach((f,i)=>{ dummy.position.set(f[0],f[1],f[2]); dummy.rotation.set((rnd()-0.5)*0.4,rnd()*6,(rnd()-0.5)*0.4); dummy.scale.set(f[3],f[3]*(0.8+rnd()*0.6),f[3]); dummy.updateMatrix(); im.setMatrixAt(i,dummy.matrix); im.setColorAt(i,lin(f[4]).multiplyScalar(1.15)); });
+    im.userData.keepColor=true; im.receiveShadow=true; scene.add(im); }
+
+  // 補樹：空拍圖上校園四周和草地都是樹，沿圍牆與草地補一排
+  const extraTrees=[]; const allT=()=>TREES.concat(extraTrees);
+  const edgeDist=(x,z)=>{ let m=1e9; for(let i=0,j=CAMPUS.length-1;i<CAMPUS.length;j=i++){ const [ax,az]=CAMPUS[j],[bx,bz]=CAMPUS[i]; const dx=bx-ax,dz=bz-az; const t=Math.max(0,Math.min(1,((x-ax)*dx+(z-az)*dz)/(dx*dx+dz*dz))); m=Math.min(m,Math.hypot(x-ax-t*dx,z-az-t*dz)); } return m; };
+  shuffled.forEach(c=>{ if(extraTrees.length>=150) return; if(c.kind!=='lawn'&&c.kind!=='pave') return;
+    const ed=edgeDist(c.x,c.z); const wallLine = ed>1.8&&ed<4.5; const lawnIn = c.kind==='lawn' && ed>4.5 && rnd()<0.5;
+    if(!wallLine && !lawnIn) return;
+    const [db]=distBld(c.x,c.z); if(db<3.5) return;
+    if(colHit(c.x,c.z,1.6) || nearSpot(c.x,c.z,7) || !far(c.x,c.z,2.5)) return;
+    if(allT().some(t=>Math.hypot(t.x-c.x,t.z-c.z)<(wallLine?6.5:9))) return;
+    const s0=0.8+rnd()*0.45; extraTrees.push({x:c.x,z:c.z,y:c.y,s:s0}); addCollider(c.x,c.z,1.0*s0,1.0*s0); placed.push([c.x,c.z]); });
+  if(extraTrees.length){ const n=extraTrees.length;
+    const trG=new T.CylinderGeometry(0.3,0.45,3.2,7); trG.translate(0,1.6,0);
+    const trI=new T.InstancedMesh(trG,trunkM,n), cA=new T.InstancedMesh(new T.IcosahedronGeometry(2.2,1),mat(0xffffff,{roughness:0.9}),n), cB=new T.InstancedMesh(new T.IcosahedronGeometry(1.6,1),mat(0xffffff,{roughness:0.9}),n);
+    const LC=[0x4f7a4a,0x5f8a52,0x46703f,0x3f6a3c,0x6a9455];
+    extraTrees.forEach((t,i)=>{ const r=rnd()*6;
+      dummy.rotation.set(0,r,0); dummy.position.set(t.x,t.y,t.z); dummy.scale.set(t.s,t.s,t.s); dummy.updateMatrix(); trI.setMatrixAt(i,dummy.matrix);
+      dummy.position.set(t.x,t.y+4.3*t.s,t.z); dummy.scale.set(t.s*1.1,t.s*0.92,t.s*1.1); dummy.updateMatrix(); cA.setMatrixAt(i,dummy.matrix); cA.setColorAt(i,lin(LC[(rnd()*5)|0]));
+      dummy.position.set(t.x+0.9*t.s*Math.cos(r),t.y+5.5*t.s,t.z+0.9*t.s*Math.sin(r)); dummy.scale.set(t.s,t.s,t.s); dummy.updateMatrix(); cB.setMatrixAt(i,dummy.matrix); cB.setColorAt(i,lin(LC[(rnd()*5)|0])); });
+    [trI,cA,cB].forEach(m=>{ m.castShadow=true; m.receiveShadow=true; scene.add(m); }); cA.userData.keepColor=cB.userData.keepColor=true; }
+
+  /* ---------- 4. 夜晚：路燈光暈、地上的光圈、窗戶亮燈 ---------- */
+  const glowT=mkTex(64,64,(g,w,h)=>{ const gr=g.createRadialGradient(32,32,0,32,32,32); gr.addColorStop(0,'rgba(255,236,200,1)'); gr.addColorStop(0.25,'rgba(255,205,140,0.55)'); gr.addColorStop(1,'rgba(255,190,120,0)'); g.fillStyle=gr; g.fillRect(0,0,w,h); });
+  const halos=new T.Points(new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute(lamps.flatMap(l=>[l[0],l[2]+4.45,l[1]]),3)),
+    new T.PointsMaterial({map:glowT,size:3.2,sizeAttenuation:true,transparent:true,opacity:0,depthWrite:false,blending:T.AdditiveBlending,fog:false}));
+  halos.userData.keepColor=true; scene.add(halos);
+  const poolM=new T.MeshBasicMaterial({map:glowT,transparent:true,opacity:0,depthWrite:false,blending:T.AdditiveBlending,color:0xffc890,fog:false});
+  const poolG=new T.PlaneGeometry(9,9); poolG.rotateX(-Math.PI/2);
+  const pools=lamps.length?new T.InstancedMesh(poolG,poolM,lamps.length):null;
+  if(pools){ lamps.forEach((l,i)=>{ dummy.position.set(l[0],l[2]+0.1,l[1]); dummy.rotation.set(0,0,0); dummy.scale.set(1,1,1); dummy.updateMatrix(); pools.setMatrixAt(i,dummy.matrix); }); pools.userData.keepColor=true; pools.renderOrder=2; scene.add(pools); }
+  // 窗戶：從立面貼圖找出玻璃（偏藍的暗色）做成夜間發光貼圖
+  const winMats=[]; const emCache=new Map();
+  scene.traverse(o=>{ if(!o.isMesh||dyn.has(o)) return; (Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{
+    if(!m||!m.isMeshStandardMaterial||!m.map||!m.map.image||m.map.image.tagName!=='CANVAS'||winMats.includes(m)) return;
+    const img=m.map.image; let em=emCache.get(img);
+    if(em===undefined){ em=null; try{ const c=document.createElement('canvas'); c.width=img.width; c.height=img.height; const g=c.getContext('2d'); g.drawImage(img,0,0);
+        const d=g.getImageData(0,0,c.width,c.height), a=d.data; let n=0;
+        for(let i=0;i<a.length;i+=4){ const r=a[i],gg=a[i+1],b=a[i+2], l=(0.3*r+0.59*gg+0.11*b)/255; const glass=b>r+8&&l<0.42;
+          if(glass){ n++; a[i]=255; a[i+1]=196; a[i+2]=120; } else { a[i]=a[i+1]=a[i+2]=0; } }
+        if(n>a.length/4*0.04 && n<a.length/4*0.7){ g.putImageData(d,0,0); em=new T.CanvasTexture(c); em.wrapS=em.wrapT=T.RepeatWrapping; } } catch(e){ em=null; }
+      emCache.set(img,em); }
+    if(!em) return;
+    const t=em.clone(); t.needsUpdate=true; t.encoding=T.sRGBEncoding; t.repeat.copy(m.map.repeat); t.offset.copy(m.map.offset);
+    m.emissiveMap=t; m.emissive=new T.Color(0xffffff); m.emissiveIntensity=0; m.needsUpdate=true; winMats.push({m,lit:rnd()<0.6});
+  }); });
+  window.__polNight = night=>{
+    halos.material.opacity=night; poolM.opacity=night*0.55;
+    winMats.forEach(w=>{ w.m.emissiveIntensity = w.lit ? night*0.85 : night*0.12; });
+  };
+
+  /* ---------- 5. 後製：移軸景深（微縮模型）＋調色＋暗角 ---------- */
+  const isGL2=renderer.capabilities.isWebGL2;
+  const mkRT=(ms)=>{ const s=new T.Vector2(); renderer.getDrawingBufferSize(s);
+    const rt = ms&&isGL2&&T.WebGLMultisampleRenderTarget ? new T.WebGLMultisampleRenderTarget(s.x,s.y) : new T.WebGLRenderTarget(s.x,s.y); return rt; };
+  const rtA=mkRT(true), rtB=mkRT(false); rtA.texture.encoding=T.sRGBEncoding;
+  const VS='varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.0,1.0); }';
+  const BLUR=`uniform sampler2D tD; uniform vec2 px; uniform vec2 dir; uniform float fy,band,maxR; varying vec2 vUv;
+    vec4 blur(){ float d=abs(vUv.y-fy); float b=smoothstep(band,band+0.42,d)*maxR; vec2 o=dir*px*b;
+      vec4 c=texture2D(tD,vUv)*0.2270270270;
+      c+=(texture2D(tD,vUv+o*1.3846153846)+texture2D(tD,vUv-o*1.3846153846))*0.3162162162;
+      c+=(texture2D(tD,vUv+o*3.2307692308)+texture2D(tD,vUv-o*3.2307692308))*0.0702702703; return c; }`;
+  const U=()=>({tD:{value:null},px:{value:new T.Vector2()},dir:{value:new T.Vector2(1,0)},fy:{value:0.45},band:{value:0.1},maxR:{value:2},sat:{value:1.1},vig:{value:0.22},asp:{value:1}});
+  const passH=new T.ShaderMaterial({uniforms:U(),vertexShader:VS,fragmentShader:BLUR+'void main(){ gl_FragColor=blur(); }',depthTest:false,depthWrite:false});
+  const passV=new T.ShaderMaterial({uniforms:U(),vertexShader:VS,depthTest:false,depthWrite:false,fragmentShader:BLUR+`uniform float sat,vig,asp;
+    void main(){ vec3 c=blur().rgb; float l=dot(c,vec3(0.299,0.587,0.114)); c=mix(vec3(l),c,sat);
+      c=c+(c-c*c)*0.10; c+=vec3(0.010,0.004,-0.006);
+      vec2 q=(vUv-0.5)*vec2(asp,1.0); float v=smoothstep(0.45,1.05,length(q)*1.25); c*=1.0-vig*v;
+      gl_FragColor=vec4(c,1.0); }`});
+  passH.userData.keepColor=passV.userData.keepColor=true;
+  const fsCam=new T.OrthographicCamera(-1,1,1,-1,0,1), fsScene=new T.Scene(), quad=new T.Mesh(new T.PlaneGeometry(2,2),passH); quad.frustumCulled=false; fsScene.add(quad);
+  let on=true; try{ on = localStorage.getItem('tnssh-mini')!=='0'; }catch(e){}
+  const pv=new V3();
+  function resize(){ const s=new T.Vector2(); renderer.getDrawingBufferSize(s); rtA.setSize(s.x,s.y); rtB.setSize(s.x,s.y); }
+  function render(){
+    if(!on){ renderer.render(scene,camera); return; }
+    const s=new T.Vector2(); renderer.getDrawingBufferSize(s);
+    if(rtA.width!==s.x||rtA.height!==s.y) resize();
+    pv.copy(player.position); pv.y+=1.2; pv.project(camera); const fy=mapView?0.5:Math.min(0.85,Math.max(0.15,(pv.y+1)/2));
+    const k=mapView?1:Math.max(0.15,Math.min(1,(pitch-0.1)/0.75)), pr=renderer.getPixelRatio();
+    [passH,passV].forEach(m=>{ const u=m.uniforms; u.px.value.set(1/s.x,1/s.y); u.fy.value=fy; u.band.value=mapView?0.17:0.06+0.08*(1-k); u.maxR.value=(0.35+1.9*k)*pr; u.asp.value=s.x/s.y; });
+    passH.uniforms.dir.value.set(1,0); passV.uniforms.dir.value.set(0,1);
+    renderer.setRenderTarget(rtA); renderer.render(scene,camera);
+    passH.uniforms.tD.value=rtA.texture; quad.material=passH; renderer.setRenderTarget(rtB); renderer.render(fsScene,fsCam);
+    passV.uniforms.tD.value=rtB.texture; quad.material=passV; renderer.setRenderTarget(null); renderer.render(fsScene,fsCam);
+  }
+  const counts={lamps:lamps.length,benches:benches.length,planters:planters.length,bushes:bushes.length,flowers:flowers.length,tufts:tufts.length,roofAC:roofAC.length,tanks:tanks.length,wallAC:wallAC.length,pipes:pipes.length,wins:winMats.length,cells:cells.length};
+  return { render, get on(){return on;}, set on(v){ on=v; try{ localStorage.setItem('tnssh-mini',v?'1':'0'); }catch(e){} }, counts };
+})();
 
 Promise.race([
   (document.fonts && document.fonts.load ? Promise.all([document.fonts.load('900 44px "Noto Serif TC"','南二中大門止於至善國立臺南第二高級中學'), document.fonts.load('700 16px "Noto Sans TC"','N')]) : Promise.resolve()),
@@ -2879,10 +3320,14 @@ Promise.race([
       m.needsUpdate=true; }); });
 })();
 scene.traverse(o=>{ const ms=o.material?(Array.isArray(o.material)?o.material:[o.material]):[]; ms.forEach(m=>{ if(m&&m.emissive&&m.emissiveIntensity>0&&m.emissive.getHex()!==0&&!glowMats.some(g=>g.m===m)) glowMats.push({m,base:m.emissiveIntensity}); }); });
-applyLang();
+applyLang(); miniLabel();
+if(window.__polNight) applyTime(curHour());
 $('loading').hidden = true;
 requestAnimationFrame(step);
 })();
 </script>
+
+</body>
+</html>
 
 </body></html>
